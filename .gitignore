@@ -1,0 +1,10 @@
+build
+*.o
+debug/
+.cache/
+*.out
+*.gch
+.vscode/
+vgcore*
+myteams_server
+myteams_cli
