@@ -15,6 +15,9 @@ struct ClientSession {
     bool isAuthenticated = false;
     bool isAdmin = false;
     std::string userUuid;
+    std::string input;
+
+    void send();
 };
 
 #endif /* CLIENTSESSION_HPP_ */

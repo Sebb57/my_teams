@@ -12,14 +12,18 @@ namespace TeamsServer {
         std::vector<int> fds;
         std::unordered_map<int, ClientSession> fdToClientMap; // connection fd to user struct
         std::unordered_map<std::string, ClientSession> clientToFdMap; // connection UUID to user Struct
+
+        bool acceptNewClient();
+        bool getClientInput(const int clientFd);
+        bool sendToClient(const int clientFd, const std::string &message);
+        void removeClient(const int clientFd);
         
         public:
+            ConnectionManager() = default;
+            ~ConnectionManager() = default;
+
             std::vector<ClientSession> listen();
-            void send(std::vector<ClientSession>);
-            bool acceptNewClient();
-            bool getClientInput(const int clientFd);
-            bool sendToClient(const int clientFd, const std::string &message);
-            void removeClient(const int clientFd);
+            void update(std::vector<ClientSession()>);
     
             class ConnectionManagerFailed : public Server::TeamsServerException {
                 public:
