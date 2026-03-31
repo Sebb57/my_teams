@@ -10,12 +10,12 @@ set(INC_DIR ${ROOT_DIR}/include)
 set(LIBS_DIR ${ROOT_DIR}/libs)
 
 add_library(myteams_core STATIC
-    src/...
+    src/empty.cpp
 )
 target_include_directories(myteams_core PUBLIC ${INC_DIR})
 
 add_library(myteams_server_core STATIC
-    src/server/...
+    src/server/server.cpp
 )
 target_include_directories(myteams_server_core PUBLIC ${INC_DIR})
 target_link_libraries(myteams_server_core PUBLIC myteams_core)
@@ -25,18 +25,24 @@ add_executable(myteams_server
 )
 target_include_directories(myteams_server PRIVATE ${INC_DIR})
 target_link_libraries(myteams_server PRIVATE myteams_server_core)
-
-add_library(myteams_cli_core STATIC
-    src/cli/...
+set_target_properties(myteams_server PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}
 )
-target_include_directories(myteams_cli_core PUBLIC ${INC_DIR})
-target_link_libraries(myteams_cli_core PUBLIC myteams_core)
 
-add_executable(myteams_cli
-    src/cli/main.cpp
-)
-target_include_directories(myteams_cli PRIVATE ${INC_DIR})
-target_link_libraries(myteams_cli PRIVATE myteams_cli_core)
+# add_library(myteams_cli_core STATIC
+#     src/cli/...
+# )
+# target_include_directories(myteams_cli_core PUBLIC ${INC_DIR})
+# target_link_libraries(myteams_cli_core PUBLIC myteams_core)
+#
+# add_executable(myteams_cli
+#     src/cli/main.cpp
+# )
+# target_include_directories(myteams_cli PRIVATE ${INC_DIR})
+# target_link_libraries(myteams_cli PRIVATE myteams_cli_core)
+# set_target_properties(myteams_cli PROPERTIES
+#     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}
+# )
 
 
 

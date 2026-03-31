@@ -8,3 +8,4 @@ debug/
 vgcore*
 myteams_server
 myteams_cli
+*.so
