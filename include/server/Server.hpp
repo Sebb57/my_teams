@@ -13,12 +13,14 @@
 #include <unordered_map>
 #include <poll.h>
 #include "ClientSession.hpp"
+#include <netinet/in.h>
 
 namespace TeamsServer {
 class Server {
     int _port = -1;
     int _listenFd = -1;
     bool _running = false;
+    struct sockaddr_in servaddr{};
 
     public:
         Server(int port);

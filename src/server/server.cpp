@@ -4,6 +4,7 @@
 #include <sys/socket.h>
 #include <tuple>
 #include <unistd.h>
+#include "macros.h"
 
 int create_socket()
 {
@@ -17,7 +18,15 @@ int create_socket()
 TeamsServer::Server::Server(int port) : _port(port)
 {
     this->_listenFd = create_socket();
+    this->servaddr.sin_family = AF_INET;
+    this->servaddr.sin_addr.s_addr = INADDR_ANY;
+    this->servaddr.sin_port = htons(port);
+
     if (this->_listenFd == -1)
+        throw TeamsServer::Server::ServerCreationFailed();
+    if (bind(this->_listenFd, (struct sockaddr*)&this->servaddr, sizeof(this->servaddr)) == -1)
+        throw TeamsServer::Server::ServerCreationFailed();
+    if (listen(this->_listenFd, MAX_EVENTS) == -1)
         throw TeamsServer::Server::ServerCreationFailed();
     this->_running = true;
 }
