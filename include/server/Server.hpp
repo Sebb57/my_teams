@@ -18,7 +18,6 @@ class Server {
     int port = -1;
     int _listenFd = -1;
     bool _running = false;
-    std::vector<struct pollfd> _pollFds;
     std::unordered_map<int, ClientSession> _clients;
     
     bool acceptNewClient();
@@ -31,7 +30,6 @@ class Server {
         ~Server() {stop();}
 
         bool start(int port);
-        void run();
         void stop();
 
 };

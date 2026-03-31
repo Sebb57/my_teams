@@ -27,8 +27,3 @@ void Server::stop()
     this->_running = false;
     close(this->_listenFd);
 }
-
-void Server::run()
-{
-    std::cout << "running" << std::endl;
-}
