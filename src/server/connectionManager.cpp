@@ -36,6 +36,7 @@ std::vector<TeamsServer::ClientSession> TeamsServer::ConnectionManager::listen()
     if (nfds == -1)
         throw std::exception(); // epoll_wait fail exception custom a faire
     for (int i = 0; i < nfds; i++) {
+        ClientSession newClient;
         uint32_t e = this->_events[i].events;
         int fd = this->_events[i].data.fd;
         if (e & (EPOLLERR | EPOLLHUP | EPOLLRDHUP)) {
@@ -58,6 +59,10 @@ std::vector<TeamsServer::ClientSession> TeamsServer::ConnectionManager::listen()
                     close(client_fd);
                     continue;
                 }
+                newClient.fd = fd;
+                newClient.isAuthenticated = false;
+                newClient.isAdmin = false;
+                newClient.userUuid = "1";
             }
         } else if (e & EPOLLIN) {
             char buf[4096];
@@ -66,6 +71,7 @@ std::vector<TeamsServer::ClientSession> TeamsServer::ConnectionManager::listen()
                 ssize_t r = read(fd, buf, sizeof(buf));
                 if (r > 0) {
                     this->fdToClientMap[fd].input = buf;
+                    newClient.input = buf;
                 } else if (r == 0) {
                     close(fd);
                     break;
@@ -77,6 +83,7 @@ std::vector<TeamsServer::ClientSession> TeamsServer::ConnectionManager::listen()
                 }
             }
         }
+        data.push_back(newClient);
     }
     return data;
 }

@@ -52,8 +52,10 @@ void TeamsServer::Server::run()
 
     while (this->_running) {        
         data = manager.listen();
-        for (ClientSession client : data) {
+        for (auto client = data.back(); !data.empty(); data.pop_back()) {
+            std::cout << "toto" << std::endl;
             parsedInput = this->parse(data);
+            client.send(client.input);
             // client.send(commands[parsedInput[0]]); // tres probablement a changer
         }
         manager.update(data);
