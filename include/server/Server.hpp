@@ -19,12 +19,6 @@ class Server {
     int _port = -1;
     int _listenFd = -1;
     bool _running = false;
-    std::unordered_map<int, ClientSession> _clients;
-    
-    bool acceptNewClient();
-    bool getUserInput(int clientFd);
-    bool sendToUser(int clientFd, const std::string &message);
-    void removeClient(int clientFd);
 
     public:
         Server(int port);
