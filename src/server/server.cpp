@@ -1,6 +1,8 @@
 #include "Server.hpp"
+#include "ConnectionManager.hpp"
 #include <exception>
 #include <sys/socket.h>
+#include <tuple>
 #include <unistd.h>
 
 int create_socket()
@@ -26,4 +28,25 @@ TeamsServer::Server::~Server()
         return;
     this->_running = false;
     close(this->_listenFd);
+}
+
+std::vector<std::string> TeamsServer::Server::parse(std::vector<ClientSession> &data)
+{
+    return {};
+}
+
+void TeamsServer::Server::run()
+{
+    ConnectionManager manager(this->_listenFd);
+    std::vector<ClientSession> data{};
+    std::vector<std::string> parsedInput;
+
+    while (this->_running) {        
+        data = manager.listen();
+        for (ClientSession client : data) {
+            parsedInput = this->parse(data);
+            // client.send(commands[parsedInput[0]]); // tres probablement a changer
+        }
+        manager.update(data);
+    }
 }

@@ -16,6 +16,8 @@ target_include_directories(myteams_core PUBLIC ${INC_DIR})
 
 add_library(myteams_server_core STATIC
     src/server/server.cpp
+    src/server/clientSession.cpp
+    src/server/connectionManager.cpp
 )
 target_include_directories(myteams_server_core PUBLIC ${INC_DIR} ${INC_DIR}/server)
 target_link_libraries(myteams_server_core PUBLIC myteams_core)

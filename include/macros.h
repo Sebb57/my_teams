@@ -15,6 +15,7 @@
 #define MAX_DESCRIPTION_LENGTH 255
 #define MAX_BODY_LENGTH 512
 
+#define MAX_EVENTS 10
 
 
 #endif /* MACROS_H_ */

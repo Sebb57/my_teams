@@ -6,9 +6,15 @@
 #include "macros.h"
 #include "ClientSession.hpp"
 #include "Server.hpp"
+#include <sys/epoll.h>
 
 namespace TeamsServer {
     class ConnectionManager {
+        int _sfd = -1;
+        int _epfd = -1;
+        struct epoll_event _events[MAX_EVENTS];
+        struct epoll_event _ev;
+
         std::vector<int> fds;
         std::unordered_map<int, ClientSession> fdToClientMap; // connection fd to user struct
         std::unordered_map<std::string, ClientSession> clientToFdMap; // connection UUID to user Struct
@@ -19,16 +25,16 @@ namespace TeamsServer {
         void removeClient(const int clientFd);
         
         public:
-            ConnectionManager() = default;
+            ConnectionManager(int);
             ~ConnectionManager() = default;
 
             std::vector<ClientSession> listen();
-            void update(std::vector<ClientSession()>);
+            void update(std::vector<ClientSession>&);
     
             class ConnectionManagerFailed : public Server::TeamsServerException {
                 public:
                     ConnectionManagerFailed()
-                        : Server::TeamsServerException("Unable to start the Teams server") {}
+                        : Server::TeamsServerException("Failed to init connection manager") {}
             };
     };
 }

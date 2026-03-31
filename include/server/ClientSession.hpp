@@ -10,6 +10,7 @@
 
 #include <iostream>
 
+namespace TeamsServer {
 struct ClientSession {
     int fd;
     bool isAuthenticated = false;
@@ -17,7 +18,8 @@ struct ClientSession {
     std::string userUuid;
     std::string input;
 
-    void send();
+    void send(std::string&);
 };
+}
 
 #endif /* CLIENTSESSION_HPP_ */

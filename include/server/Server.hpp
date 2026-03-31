@@ -24,7 +24,8 @@ class Server {
         Server(int port);
         ~Server();
 
-        void parse(std::vector<ClientSession>);
+        void run();
+        std::vector<std::string> parse(std::vector<ClientSession>&);
 
         class TeamsServerException : public std::exception {
             protected:
