@@ -1,4 +1,5 @@
 #include "Server.hpp"
+#include <exception>
 #include <sys/socket.h>
 #include <unistd.h>
 
@@ -11,16 +12,15 @@ int create_socket()
     return socket(domain, type, protocol);
 }
 
-bool Server::start(int port)
+TeamsServer::Server::Server(int port) : _port(port)
 {
     this->_listenFd = create_socket();
     if (this->_listenFd == -1)
-        return false;
+        throw TeamsServer::Server::ServerCreationFailed();
     this->_running = true;
-    return true;
 }
 
-void Server::stop()
+TeamsServer::Server::~Server()
 {
     if (!this->_running)
         return;

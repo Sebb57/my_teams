@@ -14,8 +14,9 @@
 #include <poll.h>
 #include "ClientSession.hpp"
 
+namespace TeamsServer {
 class Server {
-    int port = -1;
+    int _port = -1;
     int _listenFd = -1;
     bool _running = false;
     std::unordered_map<int, ClientSession> _clients;
@@ -26,12 +27,24 @@ class Server {
     void removeClient(int clientFd);
 
     public:
-        Server() = default;
-        ~Server() {stop();}
+        Server(int port);
+        ~Server();
 
-        bool start(int port);
-        void stop();
+        class TeamsServerException : public std::exception {
+            protected:
+                std::string _msg;
 
+            public:
+                TeamsServerException(const std::string& msg) : _msg(msg) {}
+                virtual const char* what() const noexcept override { return this->_msg.c_str(); }
+        };
+
+        class ServerCreationFailed : public TeamsServerException {
+            public:
+                ServerCreationFailed()
+                    : TeamsServerException("Unable to start the Teams server") {}
+        };
 };
+}
 
 #endif /* SERVER_HHP_ */
