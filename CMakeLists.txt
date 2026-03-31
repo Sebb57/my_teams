@@ -17,13 +17,13 @@ target_include_directories(myteams_core PUBLIC ${INC_DIR})
 add_library(myteams_server_core STATIC
     src/server/server.cpp
 )
-target_include_directories(myteams_server_core PUBLIC ${INC_DIR})
+target_include_directories(myteams_server_core PUBLIC ${INC_DIR} ${INC_DIR}/server)
 target_link_libraries(myteams_server_core PUBLIC myteams_core)
 
 add_executable(myteams_server
     src/server/main.cpp
 )
-target_include_directories(myteams_server PRIVATE ${INC_DIR})
+target_include_directories(myteams_server PRIVATE ${INC_DIR} ${INC_DIR}/server)
 target_link_libraries(myteams_server PRIVATE myteams_server_core)
 set_target_properties(myteams_server PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}
