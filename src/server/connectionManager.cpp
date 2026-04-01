@@ -30,24 +30,27 @@ TeamsServer::ConnectionManager::ConnectionManager(int sfd) : _sfd(sfd)
 
 std::vector<TeamsServer::ClientSession> TeamsServer::ConnectionManager::listen()
 {
-    std::vector<ClientSession> data{};
-    static int nfds = epoll_wait(this->_epfd, this->_events, MAX_EVENTS, -1);
+    std::vector<ClientSession> data;
 
+    int nfds = epoll_wait(this->_epfd, this->_events, MAX_EVENTS, -1);
     if (nfds == -1)
-        throw std::exception(); // epoll_wait fail exception custom a faire
+        throw std::exception();
     for (int i = 0; i < nfds; i++) {
-        ClientSession newClient;
         uint32_t e = this->_events[i].events;
         int fd = this->_events[i].data.fd;
         if (e & (EPOLLERR | EPOLLHUP | EPOLLRDHUP)) {
             close(fd);
+            this->fdToClientMap.erase(fd);
             continue;
         }
         if (fd == this->_sfd) {
             for (;;) {
                 int client_fd = accept(this->_sfd, NULL, NULL);
-                if (client_fd == -1)
-                    throw std::exception(); // accept fail exception custom a faire
+                if (client_fd == -1) {
+                    if (errno == EAGAIN || errno == EWOULDBLOCK)
+                        break;
+                    throw std::exception();
+                }
                 if (set_nonblocking(client_fd) == -1) {
                     close(client_fd);
                     continue;
@@ -59,31 +62,38 @@ std::vector<TeamsServer::ClientSession> TeamsServer::ConnectionManager::listen()
                     close(client_fd);
                     continue;
                 }
-                newClient.fd = fd;
-                newClient.isAuthenticated = false;
-                newClient.isAdmin = false;
-                newClient.userUuid = "1";
+                ClientSession session;
+                session.fd = client_fd;
+                session.isAuthenticated = false;
+                session.isAdmin = false;
+                session.userUuid = "1";
+                this->fdToClientMap[client_fd] = session;
             }
         } else if (e & EPOLLIN) {
             char buf[4096];
+            ClientSession &session = this->fdToClientMap[fd];
+            session.fd = fd;
 
             for (;;) {
                 ssize_t r = read(fd, buf, sizeof(buf));
                 if (r > 0) {
-                    this->fdToClientMap[fd].input = buf;
-                    newClient.input = buf;
+                    session.input.clear();
+                    session.input.append(buf, r);
                 } else if (r == 0) {
                     close(fd);
+                    this->fdToClientMap.erase(fd);
                     break;
                 } else {
                     if (errno == EAGAIN || errno == EWOULDBLOCK)
                         break;
                     close(fd);
+                    this->fdToClientMap.erase(fd);
                     break;
                 }
             }
+            if (!session.input.empty())
+                data.push_back(session);
         }
-        data.push_back(newClient);
     }
     return data;
 }

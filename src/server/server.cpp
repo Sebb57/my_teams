@@ -5,6 +5,7 @@
 #include <tuple>
 #include <unistd.h>
 #include "macros.h"
+#include <fcntl.h>
 
 int create_socket()
 {
@@ -15,15 +16,30 @@ int create_socket()
     return socket(domain, type, protocol);
 }
 
+static int set_nonblocking(int fd)
+{
+    int flags = fcntl(fd, F_GETFL, 0);
+
+    if (flags == -1)
+        return -1;
+    return fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+}
+
 TeamsServer::Server::Server(int port) : _port(port)
 {
     this->_listenFd = create_socket();
+
+    if (this->_listenFd == -1)
+        throw TeamsServer::Server::ServerCreationFailed();
+    if (set_nonblocking(this->_listenFd) == -1)
+        throw TeamsServer::Server::ServerCreationFailed();
+
+    int opt = 1;
+    setsockopt(this->_listenFd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
     this->servaddr.sin_family = AF_INET;
     this->servaddr.sin_addr.s_addr = INADDR_ANY;
     this->servaddr.sin_port = htons(port);
 
-    if (this->_listenFd == -1)
-        throw TeamsServer::Server::ServerCreationFailed();
     if (bind(this->_listenFd, (struct sockaddr*)&this->servaddr, sizeof(this->servaddr)) == -1)
         throw TeamsServer::Server::ServerCreationFailed();
     if (listen(this->_listenFd, MAX_EVENTS) == -1)
@@ -52,12 +68,14 @@ void TeamsServer::Server::run()
 
     while (this->_running) {        
         data = manager.listen();
-        for (auto client = data.back(); !data.empty(); data.pop_back()) {
-            std::cout << "toto" << std::endl;
+        for (auto &client : data) {
             parsedInput = this->parse(data);
-            client.send(client.input);
+            std::cout << "user sent: " << client.input << std::endl;
+            std::string tmpMsg = "you sent: " + client.input;
+            client.send(tmpMsg);
             // client.send(commands[parsedInput[0]]); // tres probablement a changer
         }
         manager.update(data);
     }
+    return;
 }
