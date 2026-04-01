@@ -8,8 +8,6 @@
 #ifndef CLIENTSESSION_HPP_
     #define CLIENTSESSION_HPP_
 
-#include <exception>
-#include <iostream>
 #include "Server.hpp"
 
 namespace TeamsServer {

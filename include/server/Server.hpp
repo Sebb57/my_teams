@@ -8,7 +8,7 @@
 #ifndef SERVER_HHP_
     #define SERVER_HHP_
 
-#include <iostream>
+#include <string>
 #include <vector>
 #include <poll.h>
 #include <netinet/in.h>

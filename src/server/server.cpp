@@ -1,8 +1,7 @@
 #include "Server.hpp"
 #include "ConnectionManager.hpp"
-#include <exception>
+#include <iostream>
 #include <sys/socket.h>
-#include <tuple>
 #include <unistd.h>
 #include "macros.h"
 #include <fcntl.h>

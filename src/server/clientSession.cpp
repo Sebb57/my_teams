@@ -1,5 +1,4 @@
 #include "ClientSession.hpp"
-#include <exception>
 #include <unistd.h>
 
 void TeamsServer::ClientSession::send(std::string &retValue)

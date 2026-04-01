@@ -1,7 +1,5 @@
 #include "Server.hpp"
 #include "macros.h"
-#include <cstdlib>
-#include <exception>
 #include <iostream>
 #include "parser.hpp"
 
