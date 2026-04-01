@@ -47,9 +47,20 @@ TeamsServer::Server::~Server()
     close(this->_listenFd);
 }
 
-std::vector<std::string> TeamsServer::Server::parse(std::vector<ClientSession> &data)
+std::vector<std::string> TeamsServer::Server::parse(std::string &clientInput)
 {
-    return {};
+    std::vector<std::string> tokens;
+    size_t pos = 0;
+    std::string token;
+    std::string delimiter = " ";
+
+    while ((pos = clientInput.find(delimiter)) != std::string::npos) {
+        token = clientInput.substr(0, pos);
+        tokens.push_back(token);
+        clientInput.erase(0, pos + delimiter.length());
+    }
+    tokens.push_back(clientInput);
+    return tokens;
 }
 
 void TeamsServer::Server::run()
@@ -61,10 +72,17 @@ void TeamsServer::Server::run()
     while (this->_running) {        
         data = manager.listen();
         for (auto &client : data) {
-            parsedInput = this->parse(data);
-            std::cout << "user sent: " << client.input << std::endl;
-            std::string tmpMsg = "you sent: " + client.input;
+            parsedInput = this->parse(client.input);
+
+            //test prints
+            std::cout << "user sent: ";
+            std::string tmpMsg = "you sent: ";
             client.send(tmpMsg);
+            for (auto &elm : parsedInput) {
+                std::cout << elm << std::endl;
+                client.send(elm);
+            }
+            //test prints
             // client.send(commands[parsedInput[0]]); // tres probablement a changer
         }
         manager.update(data);
