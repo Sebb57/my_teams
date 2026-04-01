@@ -10,9 +10,7 @@
 
 #include <iostream>
 #include <vector>
-#include <unordered_map>
 #include <poll.h>
-#include "ClientSession.hpp"
 #include <netinet/in.h>
 
 namespace TeamsServer {

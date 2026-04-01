@@ -8,7 +8,9 @@
 #ifndef CLIENTSESSION_HPP_
     #define CLIENTSESSION_HPP_
 
+#include <exception>
 #include <iostream>
+#include "Server.hpp"
 
 namespace TeamsServer {
 struct ClientSession {
@@ -19,6 +21,12 @@ struct ClientSession {
     std::string input;
 
     void send(std::string&);
+
+    class SendFail : public TeamsServer::Server::TeamsServerException {
+        public:
+            SendFail()
+                : TeamsServerException("Unable to send the message to user.") {}
+    };
 };
 }
 

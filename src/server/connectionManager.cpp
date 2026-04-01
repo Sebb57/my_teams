@@ -1,7 +1,6 @@
 #include "ConnectionManager.hpp"
 #include "ClientSession.hpp"
 #include "Server.hpp"
-#include <exception>
 #include <sys/epoll.h>
 #include <fcntl.h>
 #include <unistd.h>
@@ -26,7 +25,7 @@ std::vector<TeamsServer::ClientSession> TeamsServer::ConnectionManager::listen()
 
     int nfds = epoll_wait(this->_epfd, this->_events, MAX_EVENTS, -1);
     if (nfds == -1)
-        throw std::exception();
+        throw TeamsServer::ConnectionManager::EpollFail();
     for (int i = 0; i < nfds; i++) {
         uint32_t e = this->_events[i].events;
         int fd = this->_events[i].data.fd;
@@ -41,7 +40,7 @@ std::vector<TeamsServer::ClientSession> TeamsServer::ConnectionManager::listen()
                 if (client_fd == -1) {
                     if (errno == EAGAIN || errno == EWOULDBLOCK)
                         break;
-                    throw std::exception();
+                    throw TeamsServer::ConnectionManager::AcceptFail();
                 }
                 if (set_nonblocking(client_fd) == -1) {
                     close(client_fd);

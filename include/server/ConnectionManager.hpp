@@ -7,6 +7,7 @@
 #include "ClientSession.hpp"
 #include "Server.hpp"
 #include <sys/epoll.h>
+#include "Server.hpp"
 
 namespace TeamsServer {
     class ConnectionManager {
@@ -35,6 +36,18 @@ namespace TeamsServer {
                 public:
                     ConnectionManagerFailed()
                         : Server::TeamsServerException("Failed to init connection manager") {}
+            };
+
+            class EpollFail : public TeamsServer::Server::TeamsServerException {
+                public:
+                    EpollFail()
+                        : TeamsServerException("Epoll failed.") {}
+            };
+
+            class AcceptFail : public TeamsServer::Server::TeamsServerException {
+                public:
+                    AcceptFail()
+                        : TeamsServerException("Accept failed.") {}
             };
     };
 }
