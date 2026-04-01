@@ -6,6 +6,7 @@
 #include <unistd.h>
 #include "macros.h"
 #include <fcntl.h>
+#include "utils.hpp"
 
 int create_socket()
 {
@@ -14,15 +15,6 @@ int create_socket()
     int protocol = 0;
 
     return socket(domain, type, protocol);
-}
-
-static int set_nonblocking(int fd)
-{
-    int flags = fcntl(fd, F_GETFL, 0);
-
-    if (flags == -1)
-        return -1;
-    return fcntl(fd, F_SETFL, flags | O_NONBLOCK);
 }
 
 TeamsServer::Server::Server(int port) : _port(port)

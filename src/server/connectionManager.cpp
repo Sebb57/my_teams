@@ -6,15 +6,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <sys/socket.h>
-
-int set_nonblocking(int fd)
-{
-    int flags = fcntl(fd, F_GETFL, 0);
-
-    if (flags == -1)
-        return -1;
-    return fcntl(fd, F_SETFL, flags | O_NONBLOCK);
-}
+#include "utils.hpp"
 
 TeamsServer::ConnectionManager::ConnectionManager(int sfd) : _sfd(sfd)
 {
