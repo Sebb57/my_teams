@@ -82,16 +82,20 @@ static std::string trim(const std::string &s) {
 void TeamsServer::Server::executeClientCommand(const std::vector<std::string> &parsedInput, TeamsServer::ClientSession &client)
 {
     if (parsedInput.empty()) {
-        client.send("Unkown command1.\n");
+        client.send("Unkown command.");
         return;
     }
-    std::string commandName = trim(parsedInput[0]);
-    std::cout << "commandName=  " << commandName << std::endl;
+    std::string rawCommandName = trim(parsedInput[0]);
+    if (rawCommandName[0] != '/') {
+        client.send("Not a command.");
+        return;
+    }
+    std::string commandName = &rawCommandName[1];
     std::vector<std::string> newVec;
     if (parsedInput.size() > 0)
         newVec = std::vector<std::string>(parsedInput.begin() + 1, parsedInput.end());
     if (this->_commandMap.find(commandName) == this->_commandMap.end()) {
-        client.send("Unkown command2.\n");
+        client.send("Unkown command.");
         return;
     }
     commandContext context{};
