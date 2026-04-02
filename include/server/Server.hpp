@@ -12,6 +12,9 @@
 #include <vector>
 #include <poll.h>
 #include <netinet/in.h>
+#include <unordered_map>
+#include "commands/ICommand.hpp"
+#include <memory>
 
 namespace TeamsServer {
 class Server {
@@ -19,6 +22,9 @@ class Server {
     int _listenFd = -1;
     bool _running = false;
     struct sockaddr_in servaddr{};
+    std::unordered_map<std::string, std::unique_ptr<ICommand>> _commandMap{};
+
+    void loadCommandLibs();
 
     public:
         Server(int port);

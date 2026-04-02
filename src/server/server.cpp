@@ -6,6 +6,7 @@
 #include "macros.h"
 #include <fcntl.h>
 #include "utils.hpp"
+#include "server/DLLoader.hpp"
 
 int create_socket()
 {
@@ -19,6 +20,12 @@ int create_socket()
 TeamsServer::Server::Server(int port) : _port(port)
 {
     this->_listenFd = create_socket();
+
+    try {
+        this->loadCommandLibs();
+    } catch(const TeamsServer::Server::ServerCreationFailed& e) {
+        throw TeamsServer::Server::TeamsServerException("Failed to load lib");
+    }
 
     if (this->_listenFd == -1)
         throw TeamsServer::Server::ServerCreationFailed();
@@ -87,4 +94,46 @@ void TeamsServer::Server::run()
         manager.update(data);
     }
     return;
+}
+
+#include <iostream>
+#include <filesystem>
+
+static bool checkFileExtension(const std::string& filename, const std::string& extension)
+{
+    size_t dotPosition = filename.find_last_of('.');
+    if (dotPosition != std::string::npos) {
+        return filename.substr(dotPosition + 1) == extension;
+    }
+    return false;
+}
+
+void TeamsServer::Server::loadCommandLibs()
+{
+    DLLoader libLoader = DLLoader<ICommand>();
+    const std::string entryPointSymbol = "getInstance";
+    std::filesystem::path target_path{"./libs/"};
+
+    try {
+        for (const auto& entry : std::filesystem::directory_iterator(target_path)) {
+            if (std::filesystem::is_regular_file(entry.path())) {
+                std::string filePath = entry.path().string();
+                if (checkFileExtension(filePath, "so") == false)
+                    continue;
+                libLoader.loadNewLib(filePath);
+                std::string libName = entry.path().stem().string();;
+                try {
+                    ICommand *cmd = libLoader.getInstance(entryPointSymbol);
+                    this->_commandMap[libName] = std::unique_ptr<ICommand>(cmd);
+                } catch (std::runtime_error) {
+                    continue;
+                }
+            }
+        }
+    } catch (const std::filesystem::filesystem_error& ex) {
+        throw TeamsServer::Server::ServerCreationFailed();
+    } catch (const TeamsServer::Server::ServerCreationFailed &e) {
+        throw TeamsServer::Server::ServerCreationFailed();
+    }
+    // std::cout << "map size = " << this->_commandMap.size() << std::endl;
 }

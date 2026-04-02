@@ -1,0 +1,32 @@
+#ifndef _ICOMMAND_HPP_
+    #define _ICOMMAND_HPP_
+
+    #include <string>
+    #include <vector>
+
+struct commandContext {
+    void *DBConnection;
+    // ... rest of the context for each command execution.
+};
+
+class ICommand {
+    public:
+        ~ICommand() = default;
+        
+        // get the name of the command
+        virtual const std::string getName() const = 0;
+        // execute the command given a list of arguments
+        // Add a connection to DB later for making requests from commands.
+        virtual void execute(commandContext &context, const std::vector<std::string>& args) = 0;
+
+        class ICommandException : public std::exception {
+            protected:
+                std::string _msg;
+
+            public:
+                ICommandException(const std::string& msg) : _msg(msg) {}
+                virtual const char* what() const noexcept override { return this->_msg.c_str(); }
+        };
+};
+
+#endif

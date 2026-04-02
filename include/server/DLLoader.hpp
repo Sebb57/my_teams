@@ -8,24 +8,29 @@ template <typename T>
 class DLLoader {
     private:
         void *_handle;
-        std::string _libPath;
-
     public:
-        DLLoader(const std::string &path) : _libPath(path) {
+        DLLoader() = default;
+
+        void loadNewLib(const std::string &path)
+        {
             _handle = dlopen(path.c_str(), RTLD_LAZY);
             if (!_handle) {
                 throw std::runtime_error(dlerror());
             }
+
         }
 
-        ~DLLoader() {
+        void closeLib() {
             if (_handle) dlclose(_handle);
         }
 
-        template <typename... Args>
-        T* getInstance(const std::string& entryPointSymbol, Args&&... args) {
+        ~DLLoader() {
+            this->closeLib();
+        }
 
-            using FactoryFunc = T* (*)(Args...);
+        T* getInstance(const std::string& entryPointSymbol) {
+
+            using FactoryFunc = T* (*)();
 
             void* sym = dlsym(_handle, entryPointSymbol.c_str());
 
@@ -35,7 +40,7 @@ class DLLoader {
 
             FactoryFunc func = reinterpret_cast<FactoryFunc>(sym);
 
-            return func(std::forward<Args>(args)...);
+            return func();
         }
 };
 #endif
