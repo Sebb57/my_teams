@@ -7,6 +7,6 @@ class Help : public ICommand {
     public:
         Help() : _name("help") {};
         const std::string getName() const override {return this->_name;};
-        void execute(commandContext &context, const std::vector<std::string>& args) override;
+        std::string execute(const commandContext &context, const std::vector<std::string>& args) override;
 };
 #endif

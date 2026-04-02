@@ -11,13 +11,13 @@ struct commandContext {
 
 class ICommand {
     public:
-        ~ICommand() = default;
+        virtual ~ICommand() = default;
         
         // get the name of the command
         virtual const std::string getName() const = 0;
         // execute the command given a list of arguments
         // Add a connection to DB later for making requests from commands.
-        virtual void execute(commandContext &context, const std::vector<std::string>& args) = 0;
+        virtual std::string execute(const commandContext &context, const std::vector<std::string>& args) = 0;
 
         class ICommandException : public std::exception {
             protected:

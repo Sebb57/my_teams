@@ -1,8 +1,10 @@
 #include "ClientSession.hpp"
 #include <unistd.h>
 
-void TeamsServer::ClientSession::send(std::string &retValue)
+void TeamsServer::ClientSession::send(const std::string &retValue)
 {
-    if (write(this->fd, retValue.c_str(), retValue.size()) == -1)
+    std::string newValue = retValue + "\r\n";
+
+    if (write(this->fd, newValue.c_str(), newValue.size()) == -1)
         throw TeamsServer::ClientSession::SendFail();
 }

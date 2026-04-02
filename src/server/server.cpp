@@ -7,6 +7,9 @@
 #include <fcntl.h>
 #include "utils.hpp"
 #include "server/DLLoader.hpp"
+#include <filesystem>
+#include <algorithm>
+#include <cctype>
 
 int create_socket()
 {
@@ -69,6 +72,33 @@ std::vector<std::string> TeamsServer::Server::parse(std::string &clientInput)
     return tokens;
 }
 
+static std::string trim(const std::string &s) {
+    auto start = std::find_if_not(s.begin(), s.end(), [](unsigned char c){ return std::isspace(c); });
+    auto end = std::find_if_not(s.rbegin(), s.rend(), [](unsigned char c){ return std::isspace(c); }).base();
+    if (start >= end) return "";
+    return std::string(start, end);
+}
+
+void TeamsServer::Server::executeClientCommand(const std::vector<std::string> &parsedInput, TeamsServer::ClientSession &client)
+{
+    if (parsedInput.empty()) {
+        client.send("Unkown command1.\n");
+        return;
+    }
+    std::string commandName = trim(parsedInput[0]);
+    std::cout << "commandName=  " << commandName << std::endl;
+    std::vector<std::string> newVec;
+    if (parsedInput.size() > 0)
+        newVec = std::vector<std::string>(parsedInput.begin() + 1, parsedInput.end());
+    if (this->_commandMap.find(commandName) == this->_commandMap.end()) {
+        client.send("Unkown command2.\n");
+        return;
+    }
+    commandContext context{};
+    ICommand *command = this->_commandMap.at(commandName).get();
+    client.send(command->execute(context, newVec));
+}
+
 void TeamsServer::Server::run()
 {
     ConnectionManager manager(this->_listenFd);
@@ -88,16 +118,12 @@ void TeamsServer::Server::run()
                 std::cout << elm << std::endl;
                 client.send(elm);
             }
-            //test prints
-            // client.send(commands[parsedInput[0]]); // tres probablement a changer
+            this->executeClientCommand(parsedInput, client);
         }
         manager.update(data);
     }
     return;
 }
-
-#include <iostream>
-#include <filesystem>
 
 static bool checkFileExtension(const std::string& filename, const std::string& extension)
 {

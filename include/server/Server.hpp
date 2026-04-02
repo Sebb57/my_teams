@@ -15,6 +15,7 @@
 #include <unordered_map>
 #include "commands/ICommand.hpp"
 #include <memory>
+#include "server/ClientSession.hpp"
 
 namespace TeamsServer {
 class Server {
@@ -32,6 +33,7 @@ class Server {
 
         void run();
         std::vector<std::string> parse(std::string&);
+        void executeClientCommand(const std::vector<std::string> &parsedInput, ClientSession& client);
 
         class TeamsServerException : public std::exception {
             protected:
