@@ -3,9 +3,11 @@
 
     #include <string>
     #include <vector>
+    #include "server/ClientSession.hpp"
 
 struct commandContext {
     void *DBConnection;
+    TeamsServer::ClientSession *clientSession;
     // ... rest of the context for each command execution.
 };
 

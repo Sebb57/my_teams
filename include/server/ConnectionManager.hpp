@@ -24,7 +24,7 @@ namespace TeamsServer {
         bool getClientInput(const int clientFd);
         bool sendToClient(const int clientFd, const std::string &message);
         void removeClient(const int clientFd);
-        
+
         public:
             ConnectionManager(int);
             ~ConnectionManager() = default;

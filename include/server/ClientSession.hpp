@@ -19,7 +19,7 @@ struct ClientSession {
     std::string userUuid;
     std::string input;
 
-    void send(const std::string&);
+    void send(const std::string &message);
 
     class SendFail : public std::exception {
         public:
