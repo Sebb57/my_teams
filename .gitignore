@@ -10,3 +10,4 @@ myteams_server
 myteams_cli
 *.so
 .env
+compile_flags.txt

@@ -10,6 +10,7 @@ set(INC_DIR ${ROOT_DIR}/include)
 set(LIBS_DIR ${ROOT_DIR}/libs)
 
 add_library(myteams_core STATIC
+    src/server/Database.cpp
     src/empty.cpp
 )
 target_include_directories(myteams_core PUBLIC ${INC_DIR})
@@ -203,3 +204,9 @@ set_target_properties(cmd_info PROPERTIES
     OUTPUT_NAME "info"
     LIBRARY_OUTPUT_DIRECTORY ${LIBS_DIR}
 )
+
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(PQXX REQUIRED libpqxx)
+
+target_link_libraries(myteams_server PRIVATE ${PQXX_LIBRARIES})
+target_include_directories(myteams_server PRIVATE ${PQXX_INCLUDE_DIRS})
