@@ -3,6 +3,7 @@ FROM gcc:13
 RUN apt update && apt install -y \
     cmake \
     libpq-dev \
+    libpqxx-dev \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
