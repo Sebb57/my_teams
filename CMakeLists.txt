@@ -38,7 +38,7 @@ add_executable(myteams_cli
     src/cli/cli.cpp
     src/cli/main.cpp
 )
-target_include_directories(myteams_cli PRIVATE ${INC_DIR})
+target_include_directories(myteams_cli PRIVATE ${INC_DIR} ${INC_DIR}/cli)
 target_link_libraries(myteams_cli PRIVATE readline)
 set_target_properties(myteams_cli PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}

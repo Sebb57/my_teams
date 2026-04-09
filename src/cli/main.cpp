@@ -1,4 +1,4 @@
-#include "../../include/cli/Cli.hpp"
+#include "Cli.hpp"
 
 int main() {
     TeamsCli::Cli cli;
