@@ -25,30 +25,38 @@ bool TeamsCli::Parser::isValidIpAddress(const std::string &ipAddress)
 {
     struct sockaddr_in sa;
     int result = inet_pton(AF_INET, ipAddress.c_str(), &(sa.sin_addr));
+    this->_ip = ipAddress;
     return result != 0;
 }
 
 
 bool TeamsCli::Parser::parse(const int ac, const char * const av[])
 {
-    if (ac >= 4) {
+    if (ac >= 4 || ac == 1) {
         std::cerr << "Error: invalid number of arguments" << std::endl;
         this->displayHelp(av[0]);
         this->_returnValue = FAILURE;
         return false;
     }
     const std::string FirstArg(av[1]);
-    const std::string SecondArg(av[2]);
-    if (FirstArg == "--help") {
-        this->displayHelp(av[0]);
-        this->_returnValue = SUCCESS;
-        return false;
+    if (ac == 2) {
+        if (FirstArg == "--help") {
+            this->displayHelp(av[0]);
+            this->_returnValue = SUCCESS;
+            return false;
+        } else {
+            std::cerr << "Error: invalid number of arguments" << std::endl;
+            this->displayHelp(av[0]);
+            this->_returnValue = FAILURE;
+            return false;
+        }
     }
     if (!this->isValidIpAddress(FirstArg)) {
         std::cerr << "Error: invalid ip adress: " << FirstArg << std::endl;
         this->_returnValue = FAILURE;
         return false;
     }
+    const std::string SecondArg(av[2]);
     if (!this->isValidPort(SecondArg)) {
         std::cerr << "Error: invalid port: " << FirstArg << std::endl;
         this->_returnValue = FAILURE;

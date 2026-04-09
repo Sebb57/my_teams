@@ -16,7 +16,7 @@ namespace TeamsCli {
 class Parser {
     int _returnValue = SUCCESS;
     int _port = -1;
-    int _ip = -1;
+    std::string _ip;
 
     bool isValidPort(const std::string &value);
     bool isValidIpAddress(const std::string &ipAddress);
@@ -26,6 +26,8 @@ public:
 
     bool parse(const int ac, const char * const av[]);
     int getReturnValue() const { return _returnValue; }
+    int getPort() const { return this->_port; }
+    std::string getIp() const { return this->_ip; }
     void displayHelp(const std::string &programName) const
     {
         std::cout << "Usage: " << programName << " ip port" << std::endl;
