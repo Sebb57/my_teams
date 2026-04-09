@@ -18,4 +18,7 @@
 #define MAX_EVENTS 10
 
 
+#define CMD_PREFIX "/"
+
+
 #endif /* MACROS_H_ */

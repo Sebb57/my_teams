@@ -35,6 +35,7 @@ set_target_properties(myteams_server PROPERTIES
 
 
 add_executable(myteams_cli
+    src/cli/cli.cpp
     src/cli/main.cpp
 )
 target_include_directories(myteams_cli PRIVATE ${INC_DIR})
