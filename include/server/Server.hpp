@@ -13,9 +13,10 @@
 #include <poll.h>
 #include <netinet/in.h>
 #include <unordered_map>
+#include "DLLoader.hpp"
 #include "commands/ICommand.hpp"
 #include <memory>
-#include "server/ClientSession.hpp"
+
 
 namespace TeamsServer {
 class Server {
@@ -23,6 +24,7 @@ class Server {
     int _listenFd = -1;
     bool _running = false;
     struct sockaddr_in servaddr{};
+    std::vector<DLLoader<ICommand>> _loaders{};
     std::unordered_map<std::string, std::unique_ptr<ICommand>> _commandMap{};
 
     void loadCommandLibs();
@@ -32,8 +34,11 @@ class Server {
         ~Server();
 
         void run();
+        void stop() {
+            _running = false;
+        }
         std::vector<std::string> parse(std::string&);
-        void executeClientCommand(const std::vector<std::string> &parsedInput, ClientSession& client);
+        void executeClientCommand(const std::vector<std::string> &parsedInput, commandContext &ctx);
 
         class TeamsServerException : public std::exception {
             protected:
