@@ -1,4 +1,5 @@
 #include "Parser.hpp"
+#include <arpa/inet.h>
 
 bool TeamsCli::Parser::isValidPort(const std::string &value)
 {
@@ -20,6 +21,14 @@ bool TeamsCli::Parser::isValidPort(const std::string &value)
     return true;
 }
 
+bool TeamsCli::Parser::isValidIpAddress(const std::string &ipAddress)
+{
+    struct sockaddr_in sa;
+    int result = inet_pton(AF_INET, ipAddress.c_str(), &(sa.sin_addr));
+    return result != 0;
+}
+
+
 bool TeamsCli::Parser::parse(const int ac, const char * const av[])
 {
     if (ac >= 4) {
@@ -35,12 +44,16 @@ bool TeamsCli::Parser::parse(const int ac, const char * const av[])
         this->_returnValue = SUCCESS;
         return false;
     }
+    if (!this->isValidIpAddress(FirstArg)) {
+        std::cerr << "Error: invalid ip adress: " << FirstArg << std::endl;
+        this->_returnValue = FAILURE;
+        return false;
+    }
     if (!this->isValidPort(SecondArg)) {
         std::cerr << "Error: invalid port: " << FirstArg << std::endl;
         this->_returnValue = FAILURE;
         return false;
     } 
-    // check ip a faire sur Firstarg
     this->_returnValue = SUCCESS;
     return true;
 }

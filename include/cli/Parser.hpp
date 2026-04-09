@@ -19,6 +19,7 @@ class Parser {
     int _ip = -1;
 
     bool isValidPort(const std::string &value);
+    bool isValidIpAddress(const std::string &ipAddress);
 public:
     Parser() = default;
     ~Parser() = default;
