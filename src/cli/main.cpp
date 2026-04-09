@@ -9,6 +9,8 @@
 #include <readline/readline.h>
 #include "macros.h"
 
+#define CMD_PREFIX "/"
+
 std::string trim(const std::string& str, const std::string& whitespace = " \t")
 {
     const auto strBegin = str.find_first_not_of(whitespace);
@@ -22,14 +24,28 @@ std::string trim(const std::string& str, const std::string& whitespace = " \t")
 namespace TeamsCli {
 class Cli {
     static Cli *currentInstance;
+
     std::string _prompt = "myTeams> ";
     std::string _historyFile = ".teamcli_history";
     bool _running = true;
     std::unordered_map<std::string, std::function<void()>> commands_ {
-        {"toto", [](){std::cout << "toto" << std::endl;}},
-        {"exit", [this](){this->_running = false; }}
+        {cmd("help"), [](){std::cout << "toto" << std::endl;}},
+        {cmd("login"), [](){std::cout << "toto" << std::endl;}},
+        {cmd("logout"), [this](){this->_running = false; }},
+        {cmd("users"), [](){std::cout << "toto" << std::endl;}},
+        {cmd("user"), [](){std::cout << "toto" << std::endl;}},
+        {cmd("send"), [](){std::cout << "toto" << std::endl;}},
+        {cmd("messages"), [](){std::cout << "toto" << std::endl;}},
+        {cmd("subscribe"), [](){std::cout << "toto" << std::endl;}},
+        {cmd("subscribed"), [](){std::cout << "toto" << std::endl;}},
+        {cmd("unsubscribe"), [](){std::cout << "toto" << std::endl;}},
+        {cmd("use"), [](){std::cout << "toto" << std::endl;}},
+        {cmd("create"), [](){std::cout << "toto" << std::endl;}},
+        {cmd("list"), [](){std::cout << "toto" << std::endl;}},
+        {cmd("info"), [](){std::cout << "toto" << std::endl;}},
     };
 
+    std::string cmd(const std::string& name) { return std::string(CMD_PREFIX) + name; }
     static char **completionCallback(const char *text, int start, int end) {
         (void)end;
         if (start == 0)
