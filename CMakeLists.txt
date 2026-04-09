@@ -33,20 +33,15 @@ set_target_properties(myteams_server PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}
 )
 
-# add_library(myteams_cli_core STATIC
-#     src/cli/...
-# )
-# target_include_directories(myteams_cli_core PUBLIC ${INC_DIR})
-# target_link_libraries(myteams_cli_core PUBLIC myteams_core)
-#
-# add_executable(myteams_cli
-#     src/cli/main.cpp
-# )
-# target_include_directories(myteams_cli PRIVATE ${INC_DIR})
-# target_link_libraries(myteams_cli PRIVATE myteams_cli_core)
-# set_target_properties(myteams_cli PROPERTIES
-#     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}
-# )
+
+add_executable(myteams_cli
+    src/cli/main.cpp
+)
+target_include_directories(myteams_cli PRIVATE ${INC_DIR})
+target_link_libraries(myteams_cli PRIVATE readline)
+set_target_properties(myteams_cli PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}
+)
 
 
 
