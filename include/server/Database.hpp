@@ -1,10 +1,10 @@
 #ifndef DATABASE_HPP_
 #define DATABASE_HPP_
 
+#include "commands/ICommand.hpp"
 #include <exception>
 #include <pqxx/pqxx>
 #include <string>
-#include <memory>
 
 class Database {
     public:
@@ -27,7 +27,7 @@ class Database {
         Database();
         static Database &instance();
 
-        std::unique_ptr<pqxx::connection> _conn;
+        pqxx::connection *_conn = nullptr;
 };
 
 

@@ -3,11 +3,13 @@
 
     #include <string>
     #include <vector>
+    #include <pqxx/pqxx>
     #include "server/ClientSession.hpp"
 
 struct commandContext {
-    void *DBConnection;
+    pqxx::connection *DBConnection;
     TeamsServer::ClientSession *clientSession;
+    std::vector<TeamsServer::ClientSession*> *allSessions;
     // ... rest of the context for each command execution.
 };
 

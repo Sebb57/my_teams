@@ -1,14 +1,13 @@
 #include "server/Database.hpp"
 #include <fstream>
-#include <memory>
 #include <ostream>
 #include <sstream>
 
 Database::Database() = default;
 
 Database &Database::instance() {
-    static Database db;
-    return db;
+    static Database* inst = new Database();
+    return *inst;
 }
 
 void Database::init(const std::string &connStr)
@@ -16,19 +15,19 @@ void Database::init(const std::string &connStr)
     auto &inst = instance();
     
     if (inst._conn && inst._conn->is_open())
-        throw DatabaseException("db already initialized");
-    inst._conn = std::make_unique<pqxx::connection>(connStr);
+        return;
+
+    inst._conn = new pqxx::connection(connStr);
     
     if (!inst._conn->is_open())
-        throw DatabaseException("failed to open connection.");
+        throw DatabaseException("Failed to open database connection.");
 }
 
 void Database::initSchema(const std::string &sqlFile)
 {
     std::ifstream file(sqlFile);
-
     if (!file.is_open())
-        throw DatabaseException("cannot open schema file: " + sqlFile);
+        throw DatabaseException("Cannot open schema file: " + sqlFile);
     
     std::ostringstream ss;
     ss << file.rdbuf();
@@ -42,14 +41,13 @@ void Database::initSchema(const std::string &sqlFile)
 
 Database &Database::get() {
     auto &inst = instance();
-    
     if (!inst._conn || !inst._conn->is_open())
-        throw DatabaseException("database not init");
+        throw DatabaseException("Database not initialized. Call init() first.");
     return inst;
 }
 
 pqxx::connection &Database::conn() {
     if (!_conn || !_conn->is_open())
-        throw DatabaseException("no active connection");
+        throw DatabaseException("No active database connection");
     return *_conn;
 }

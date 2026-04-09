@@ -16,7 +16,12 @@ struct ClientSession {
     int fd;
     bool isAuthenticated = false;
     bool isAdmin = false;
-    std::string userUuid;
+    std::string userUuid = "";
+    std::string userName = "";
+
+    std::string teamUuid = "";
+    std::string channelUuid = "";
+    std::string threadUuid = "";
     std::string input;
 
     void send(const std::string &message);
