@@ -79,6 +79,21 @@ class Cli {
         ~Cli() { write_history(_historyFile.c_str()); }
 
         void run();
+
+        class TeamsCliException : public std::exception {
+            protected:
+                std::string _msg;
+
+            public:
+                TeamsCliException(const std::string& msg) : _msg(msg) {}
+                virtual const char* what() const noexcept override { return this->_msg.c_str(); }
+        };
+
+        class CliCreationFailed : public TeamsCliException {
+            public:
+                CliCreationFailed()
+                    : TeamsCliException("Unable to start the Teams server") {}
+        };
 };
 }
 

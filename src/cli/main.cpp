@@ -1,6 +1,5 @@
 #include "Cli.hpp"
 #include "Parser.hpp"
-#include <exception>
 
 int main(const int ac, const char * const av[])
 {
@@ -11,7 +10,7 @@ int main(const int ac, const char * const av[])
     try {
         TeamsCli::Cli cli;
         cli.run();
-    } catch (const std::exception &exception) {
+    } catch (const TeamsCli::Cli::TeamsCliException &exception) {
         std::cerr << exception.what() << std::endl;
         return FAILURE;
     }

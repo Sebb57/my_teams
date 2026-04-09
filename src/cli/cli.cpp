@@ -20,6 +20,8 @@ void TeamsCli::Cli::run()
 {
     while (this->_running) {
         char* input = readline(this->_prompt.c_str());
+        if (!input)
+            throw CliCreationFailed();
         std::string cmd = trim(input);
         if (!cmd.empty())
             add_history(input);
