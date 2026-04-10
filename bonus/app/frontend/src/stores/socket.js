@@ -29,19 +29,23 @@ export const useSocketStore = defineStore('socket', () => {
   // Generic command sender
   function execute(commandStr) {
     if (socket.value && isConnected.value) {
-      console.log("Sending to C++:", commandStr);
-      socket.value.send(commandStr);
+      const cleanCommand = commandStr.startsWith('/') 
+        ? commandStr.substring(1) 
+        : commandStr;
+
+      console.log("Sending to C++ (Cleaned):", cleanCommand);
+      socket.value.send(cleanCommand);
     }
   }
 
   // Context Management (/use)
-  function setContext(team = null, channel = null, thread = null) {
+    function setContext(team = null, channel = null, thread = null) {
     context.team_uuid = team;
     context.channel_uuid = channel;
     context.thread_uuid = thread;
 
-    // Build the /use command string based on what is provided
-    let cmd = '/use';
+    // Build the command without the slash
+    let cmd = 'use'; 
     if (team) cmd += ` "${team}"`;
     if (channel) cmd += ` "${channel}"`;
     if (thread) cmd += ` "${thread}"`;
