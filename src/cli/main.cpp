@@ -8,7 +8,7 @@ int main(const int ac, const char * const av[])
     if (!parser.parse(ac, av))
         return parser.getReturnValue();
     try {
-        TeamsCli::Cli cli;
+        TeamsCli::Cli cli(parser.getIp(), parser.getPort());
         cli.run();
     } catch (const TeamsCli::Cli::TeamsCliException &exception) {
         std::cerr << exception.what() << std::endl;
