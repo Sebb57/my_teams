@@ -23,6 +23,35 @@
   </div>
 </template>
 
+<script setup>
+import { onMounted, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import { useSocketStore } from '@/stores/socket';
+
+const router = useRouter();
+const socketStore = useSocketStore();
+
+onMounted(() => {
+  socketStore.execute('/list');
+});
+
+// Global Message Listener
+watch(() => socketStore.lastMessage, (msg) => {
+  if (!msg) return;
+
+  // Handle Logout Event or Response
+  if (msg.message === "LOGOUT" || (msg.code === "200" && msg.raw?.includes("logout"))) {
+    socketStore.socket?.close();
+    router.push('/login');
+  }
+
+  // Handle Context Info Updates
+  if (msg.message === "INFO") {
+     console.log("Current Context Details:", msg.data);
+  }
+});
+</script>
+
 <style scoped>
 .dashboard-layout {
   display: flex;

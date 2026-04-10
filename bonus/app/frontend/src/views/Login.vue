@@ -2,8 +2,6 @@
   <div class="page-wrapper">
     <div class="login-box">
       <div class="header">
-        <div class="app-logo">
-        </div>
         <h2>Welcome</h2>
         <p>Please enter your details to sign in.</p>
       </div>
@@ -16,34 +14,59 @@
             v-model="form.username" 
             placeholder="e.g. alex.smith"
             required
+            :disabled="isLoading"
           />
         </div>
 
-        <button type="submit" class="submit-btn">
-          Connect
+        <p v-if="errorMessage" style="color: #ff4d4d; font-size: 0.8rem; margin-top: 10px;">
+          {{ errorMessage }}
+        </p>
+
+        <button type="submit" class="submit-btn" :disabled="isLoading">
+          {{ isLoading ? 'Connecting...' : 'Connect' }}
         </button>
       </form>
-
-      <div class="footer">
-      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { reactive } from 'vue';
+import { reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useSocketStore } from '@/stores/socket';
 
 const router = useRouter();
-const form = reactive({
-  username: '',
-  password: ''
-});
+const socketStore = useSocketStore();
+
+const isLoading = ref(false);
+const errorMessage = ref('');
+
+const form = reactive({ username: '' });
 
 const handleLogin = () => {
-  console.log('Logging in with:', form.username);
-  router.push('/dashboard');
+  errorMessage.value = '';
+  isLoading.value = true;
+  socketStore.connect(form.username);
 };
+
+watch(() => socketStore.lastMessage, (newMsg) => {
+  if (!newMsg) return;
+
+  console.log("Parsed Message:", newMsg);
+
+  if (newMsg.code === "200") {
+    if (newMsg.message === "LOGIN" || newMsg.message === "OK") {
+      router.push('/dashboard');
+    }
+  } 
+  
+  // Handle errors (codes 300-599)
+  if (parseInt(newMsg.code) >= 300) {
+    // We use .value to update the ref
+    errorMessage.value = `Error ${newMsg.code}: ${newMsg.message}`;
+    isLoading.value = false;
+  }
+});
 </script>
 
 <style scoped>
