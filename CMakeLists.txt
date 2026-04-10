@@ -11,17 +11,26 @@ set(LIBS_DIR ${ROOT_DIR}/libs)
 
 add_library(myteams_core STATIC
     src/server/Database.cpp
+    src/server/UserRepo.cpp
+    src/server/MessageRepo.cpp
+    src/server/TeamRepo.cpp
+    src/server/ChannelRepo.cpp
+    src/server/ThreadRepo.cpp
+    src/server/ReplyRepo.cpp
+    src/server/clientSession.cpp
     src/empty.cpp
 )
-target_include_directories(myteams_core PUBLIC ${INC_DIR})
+target_include_directories(myteams_core PUBLIC ${INC_DIR} ${INC_DIR}/server )
+target_link_libraries(myteams_core PUBLIC ${PQXX_LIBRARIES})
+target_compile_options(myteams_core PRIVATE -fPIC)
 
 add_library(myteams_server_core STATIC
     src/server/server.cpp
-    src/server/clientSession.cpp
     src/server/connectionManager.cpp
     src/server/setNonBlocking.cpp
     src/server/parser.cpp
 )
+target_compile_options(myteams_core PRIVATE -fPIC)
 target_include_directories(myteams_server_core PUBLIC ${INC_DIR} ${INC_DIR}/server)
 target_link_libraries(myteams_server_core PUBLIC myteams_core)
 
@@ -29,26 +38,20 @@ add_executable(myteams_server
     src/server/main.cpp
 )
 target_include_directories(myteams_server PRIVATE ${INC_DIR} ${INC_DIR}/server)
-target_link_libraries(myteams_server PRIVATE myteams_server_core)
+target_link_options(myteams_server PRIVATE -rdynamic)
+target_link_libraries(myteams_server PRIVATE myteams_server_core ${LIBS_DIR}/myteams/libmyteams.so)
 set_target_properties(myteams_server PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}
 )
 
-# add_library(myteams_cli_core STATIC
-#     src/cli/...
-# )
-# target_include_directories(myteams_cli_core PUBLIC ${INC_DIR})
-# target_link_libraries(myteams_cli_core PUBLIC myteams_core)
-#
 # add_executable(myteams_cli
 #     src/cli/main.cpp
 # )
-# target_include_directories(myteams_cli PRIVATE ${INC_DIR})
-# target_link_libraries(myteams_cli PRIVATE myteams_cli_core)
+# target_include_directories(myteams_cli PRIVATE ${INC_DIR} ${INC_DIR}/cli ${LIBS_DIR}/myteams)
+# target_link_libraries(myteams_cli PRIVATE myteams_core readline ${LIBS_DIR}/myteams/libmyteams.so)
 # set_target_properties(myteams_cli PROPERTIES
 #     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}
 # )
-
 
 
 add_library(cmd_help MODULE
@@ -65,7 +68,7 @@ set_target_properties(cmd_help PROPERTIES
 add_library(cmd_login MODULE
     src/commands/login.cpp
 )
-target_include_directories(cmd_login PRIVATE ${INC_DIR})
+target_include_directories(cmd_login PRIVATE ${INC_DIR} ${LIBS_DIR}/myteams)
 target_link_libraries(cmd_login PRIVATE myteams_core)
 set_target_properties(cmd_login PROPERTIES
     PREFIX ""
@@ -76,7 +79,7 @@ set_target_properties(cmd_login PROPERTIES
 add_library(cmd_logout MODULE
     src/commands/logout.cpp
 )
-target_include_directories(cmd_logout PRIVATE ${INC_DIR})
+target_include_directories(cmd_logout PRIVATE ${INC_DIR} ${LIBS_DIR}/myteams)
 target_link_libraries(cmd_logout PRIVATE myteams_core)
 set_target_properties(cmd_logout PROPERTIES
     PREFIX ""
@@ -84,10 +87,8 @@ set_target_properties(cmd_logout PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY ${LIBS_DIR}
 )
 
-add_library(cmd_users MODULE
-    src/commands/users.cpp
-)
-target_include_directories(cmd_users PRIVATE ${INC_DIR})
+add_library(cmd_users SHARED src/commands/users.cpp)
+target_include_directories(cmd_users PRIVATE ${INC_DIR} ${LIBS_DIR}/myteams)
 target_link_libraries(cmd_users PRIVATE myteams_core)
 set_target_properties(cmd_users PROPERTIES
     PREFIX ""
@@ -106,10 +107,10 @@ set_target_properties(cmd_user PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY ${LIBS_DIR}
 )
 
-add_library(cmd_send MODULE
+add_library(cmd_send SHARED
     src/commands/send.cpp
 )
-target_include_directories(cmd_send PRIVATE ${INC_DIR})
+target_include_directories(cmd_send PRIVATE ${INC_DIR} ${LIBS_DIR}/myteams)
 target_link_libraries(cmd_send PRIVATE myteams_core)
 set_target_properties(cmd_send PROPERTIES
     PREFIX ""
@@ -117,10 +118,10 @@ set_target_properties(cmd_send PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY ${LIBS_DIR}
 )
 
-add_library(cmd_messages MODULE
+add_library(cmd_messages SHARED
     src/commands/messages.cpp
 )
-target_include_directories(cmd_messages PRIVATE ${INC_DIR})
+target_include_directories(cmd_messages PRIVATE ${INC_DIR} ${LIBS_DIR}/myteams)
 target_link_libraries(cmd_messages PRIVATE myteams_core)
 set_target_properties(cmd_messages PROPERTIES
     PREFIX ""
@@ -128,10 +129,10 @@ set_target_properties(cmd_messages PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY ${LIBS_DIR}
 )
 
-add_library(cmd_subscribe MODULE
+add_library(cmd_subscribe SHARED
     src/commands/subscribe.cpp
 )
-target_include_directories(cmd_subscribe PRIVATE ${INC_DIR})
+target_include_directories(cmd_subscribe PRIVATE ${INC_DIR} ${LIBS_DIR}/myteams)
 target_link_libraries(cmd_subscribe PRIVATE myteams_core)
 set_target_properties(cmd_subscribe PROPERTIES
     PREFIX ""
@@ -139,7 +140,7 @@ set_target_properties(cmd_subscribe PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY ${LIBS_DIR}
 )
 
-add_library(cmd_subscribed MODULE
+add_library(cmd_subscribed SHARED
     src/commands/subscribed.cpp
 )
 target_include_directories(cmd_subscribed PRIVATE ${INC_DIR})
@@ -150,10 +151,10 @@ set_target_properties(cmd_subscribed PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY ${LIBS_DIR}
 )
 
-add_library(cmd_unsubscribe MODULE
+add_library(cmd_unsubscribe SHARED
     src/commands/unsubscribe.cpp
 )
-target_include_directories(cmd_unsubscribe PRIVATE ${INC_DIR})
+target_include_directories(cmd_unsubscribe PRIVATE ${INC_DIR} ${LIBS_DIR}/myteams)
 target_link_libraries(cmd_unsubscribe PRIVATE myteams_core)
 set_target_properties(cmd_unsubscribe PROPERTIES
     PREFIX ""
@@ -172,10 +173,10 @@ set_target_properties(cmd_use PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY ${LIBS_DIR}
 )
 
-add_library(cmd_create MODULE
+add_library(cmd_create SHARED
     src/commands/create.cpp
 )
-target_include_directories(cmd_create PRIVATE ${INC_DIR})
+target_include_directories(cmd_create PRIVATE ${INC_DIR} ${LIBS_DIR}/myteams)
 target_link_libraries(cmd_create PRIVATE myteams_core)
 set_target_properties(cmd_create PROPERTIES
     PREFIX ""
@@ -194,10 +195,10 @@ set_target_properties(cmd_list PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY ${LIBS_DIR}
 )
 
-add_library(cmd_info MODULE
+add_library(cmd_info SHARED
     src/commands/info.cpp
 )
-target_include_directories(cmd_info PRIVATE ${INC_DIR})
+target_include_directories(cmd_info PRIVATE ${INC_DIR} ${LIBS_DIR}/myteams)
 target_link_libraries(cmd_info PRIVATE myteams_core)
 set_target_properties(cmd_info PROPERTIES
     PREFIX ""
@@ -208,5 +209,5 @@ set_target_properties(cmd_info PROPERTIES
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(PQXX REQUIRED libpqxx)
 
-target_link_libraries(myteams_server PRIVATE ${PQXX_LIBRARIES})
-target_include_directories(myteams_server PRIVATE ${PQXX_INCLUDE_DIRS})
+target_link_libraries(myteams_core PUBLIC ${PQXX_LIBRARIES})
+target_include_directories(myteams_core PUBLIC ${PQXX_INCLUDE_DIRS})

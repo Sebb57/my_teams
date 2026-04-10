@@ -7,13 +7,31 @@
 template <typename T>
 class DLLoader {
     private:
-        void *_handle;
+        void *_handle = nullptr;
     public:
         DLLoader() = default;
+        DLLoader(const DLLoader&) = delete;
+        DLLoader& operator=(const DLLoader&) = delete;
+
+        // Move constructor
+        DLLoader(DLLoader&& other) noexcept {
+            this->_handle = other._handle;
+            other._handle = nullptr;
+        }
+
+        // Move assignement
+        DLLoader& operator=(DLLoader&& other) noexcept {
+            if (this != &other) {
+                this->closeLib();
+                this->_handle = other._handle;
+                other._handle = nullptr;
+            }
+            return *this;
+        }
 
         void loadNewLib(const std::string &path)
         {
-            _handle = dlopen(path.c_str(), RTLD_LAZY);
+            _handle = dlopen(path.c_str(), RTLD_LAZY | RTLD_GLOBAL | RTLD_NODELETE);
             if (!_handle) {
                 throw std::runtime_error(dlerror());
             }
@@ -21,7 +39,10 @@ class DLLoader {
         }
 
         void closeLib() {
-            if (_handle) dlclose(_handle);
+            if (_handle) {
+                dlclose(_handle);
+                _handle = nullptr;
+            }
         }
 
         ~DLLoader() {

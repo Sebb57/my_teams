@@ -30,6 +30,8 @@ namespace TeamsServer {
             ~ConnectionManager() = default;
 
             std::vector<ClientSession> listen();
+            ClientSession& getClientByFd(int fd);
+            std::vector<TeamsServer::ClientSession*> getAllSessions();
             void update(std::vector<ClientSession>&);
     
             class ConnectionManagerFailed : public Server::TeamsServerException {

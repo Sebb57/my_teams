@@ -23,8 +23,11 @@ std::vector<TeamsServer::ClientSession> TeamsServer::ConnectionManager::listen()
     std::vector<ClientSession> data;
 
     int nfds = epoll_wait(this->_epfd, this->_events, MAX_EVENTS, -1);
-    if (nfds == -1)
+    if (nfds == -1) {
+        if (errno == EINTR)
+            return data;
         throw TeamsServer::ConnectionManager::EpollFail();
+    }
     for (int i = 0; i < nfds; i++) {
         uint32_t e = this->_events[i].events;
         int fd = this->_events[i].data.fd;
@@ -86,6 +89,18 @@ std::vector<TeamsServer::ClientSession> TeamsServer::ConnectionManager::listen()
         }
     }
     return data;
+}
+
+TeamsServer::ClientSession& TeamsServer::ConnectionManager::getClientByFd(int fd) {
+    return fdToClientMap.at(fd);
+}
+
+std::vector<TeamsServer::ClientSession*> TeamsServer::ConnectionManager::getAllSessions()
+{
+    std::vector<ClientSession*> sessions;
+    for (auto &[fd, session] : this->fdToClientMap)
+        sessions.push_back(&session);
+    return sessions;
 }
 
 void TeamsServer::ConnectionManager::update(std::vector<ClientSession>&)
