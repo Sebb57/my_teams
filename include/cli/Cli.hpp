@@ -71,18 +71,18 @@ public:
     void run();
 
     class TeamsCliException : public std::exception {
-    protected:
-        std::string _msg;
+        protected:
+            std::string _msg;
 
-    public:
-        TeamsCliException(const std::string& msg) : _msg(msg) {}
-        const char* what() const noexcept override { return this->_msg.c_str(); }
+        public:
+            TeamsCliException(const std::string& msg) : _msg(msg) {}
+            const char* what() const noexcept override { return this->_msg.c_str(); }
     };
 
     class CliCreationFailed : public TeamsCliException {
-    public:
-        CliCreationFailed(const std::string &msg)
-            : TeamsCliException(msg) {}
+        public:
+            CliCreationFailed(const std::string &msg)
+                : TeamsCliException(msg) {}
     };
 };
 
