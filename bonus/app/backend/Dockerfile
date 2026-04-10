@@ -14,4 +14,5 @@ COPY . .
 
 # Run the app
 # Note: Since WORKDIR is /app, main.py is likely at the root of /app
-CMD ["fastapi", "run", "main.py", "--port", "8000"]
+# CMD ["fastapi", "run", "main.py", "--port", "8000"]
+CMD ["uvicorn", "main:app", "--reload"]
