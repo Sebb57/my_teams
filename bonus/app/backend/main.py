@@ -8,56 +8,65 @@ app = FastAPI()
 @app.get("/")
 def read_root():
     return {"myTeams": "FastAPI Backend"}
-
 @app.websocket("/ws/{username}")
 async def websocket_endpoint(websocket: WebSocket, username: str):
     await websocket.accept()
     cpp_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    loop = asyncio.get_event_loop()
     
     try:
         cpp_sock.connect(("server", 6767))
         cpp_sock.setblocking(False)
-        loop = asyncio.get_event_loop()
+        
+        # 1. Login
         await loop.sock_sendall(cpp_sock, f"login|{username}\n".encode())
 
         async def listen_to_cpp():
+            buffer = ""
             try:
-                buffer = ""
                 while True:
                     data = await loop.sock_recv(cpp_sock, 4096)
-                    if not data: break
+                    if not data: 
+                        print("C++ disconnected (EOF)")
+                        break
                     buffer += data.decode()
                     while "\n" in buffer:
                         line, buffer = buffer.split("\n", 1)
                         if line.strip():
                             await websocket.send_json(parse_line(line))
             except Exception as e:
-                print(f"TCP side error: {e}")
+                print(f"TCP Error: {e}")
 
         async def listen_to_web():
             try:
                 while True:
                     user_command = await websocket.receive_text()
-                    # Strip the / here as well if you want extra safety
-                    clean_cmd = user_command.lstrip('/')
+                    # Clean command and ensure newline
+                    clean_cmd = user_command.lstrip('/').strip()
                     await loop.sock_sendall(cpp_sock, f"{clean_cmd}\n".encode())
             except WebSocketDisconnect:
-                print(f"User {username} disconnected (Browser closed/refreshed)")
+                pass # Handled in finally
             except Exception as e:
-                print(f"Web side error: {e}")
+                print(f"Web Error: {e}")
 
-        # Use create_task so we can manage them
         task1 = asyncio.create_task(listen_to_cpp())
         task2 = asyncio.create_task(listen_to_web())
 
-        # Wait until one dies
         await asyncio.wait([task1, task2], return_when=asyncio.FIRST_COMPLETED)
 
     except Exception as e:
-        print(f"Connection setup failed: {e}")
+        print(f"Bridge Setup Failure: {e}")
     finally:
-        # Crucial: Clean up everything
+        # 2. FORCE LOGOUT ON CLOSE
+        try:
+            await loop.sock_sendall(cpp_sock, b"logout\n")
+            await asyncio.sleep(0.1) 
+        except:
+            pass
+            
         cpp_sock.close()
-        if not websocket.client_state.name == "DISCONNECTED":
+        try:
             await websocket.close()
-        print(f"Bridge closed for {username}")
+        except:
+            pass
+        print(f"Cleanly logged out {username}")

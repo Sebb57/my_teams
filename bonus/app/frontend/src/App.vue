@@ -2,11 +2,26 @@
   <router-view />
 </template>
 
+<script setup>
+import { onMounted } from 'vue';
+import { useSocketStore } from '@/stores/socket';
+
+const socketStore = useSocketStore();
+
+onMounted(() => {
+  const savedUser = localStorage.getItem('myTeams_user');
+  if (savedUser && !socketStore.isConnected) {
+    console.log("Persistence: Restoring session for", savedUser);
+    socketStore.connect(savedUser);
+  }
+});
+</script>
+<!-- 
 <script>
 export default {
   name: 'App'
 }
-</script>
+</script> -->
 
 <style>
 #app {

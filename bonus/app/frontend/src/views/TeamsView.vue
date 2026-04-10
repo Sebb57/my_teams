@@ -26,24 +26,27 @@ import { useSocketStore } from '@/stores/socket';
 const socketStore = useSocketStore();
 const teams = ref([]);
 
-// 1. Initial fetch from C++ Server
 const fetchTeams = () => {
-  // Clear local list before requesting new data
+  // If the socket isn't open yet, don't send commands.
+  if (!socketStore.isConnected) return;
+
   teams.value = [];
-  // Ensure we are in the base context to list teams
-  socketStore.execute('/use'); 
-  socketStore.execute('/list');
+  socketStore.execute('use'); 
+  socketStore.execute('list');
 };
 
-// 2. Listen for incoming data from the Socket
+// 2. Listen for incoming messages
 watch(() => socketStore.lastMessage, (msg) => {
   if (!msg) return;
 
-  if (msg.code === "200" && msg.message === "TEAM") {
+  // Inside Teams.vue watch
+  if (msg.code === "200" && (msg.message === "TEAM" || msg.message === "TEAM_CREATED")) {
     const teamData = {
       uuid: msg.data[0],
       name: msg.data[1],
-      description: msg.data[2]
+      description: msg.data[2] || '',
+      users: [],    // Initialize as empty array
+      channels: []  // Initialize as empty array
     };
     
     if (!teams.value.find(t => t.uuid === teamData.uuid)) {
@@ -51,30 +54,34 @@ watch(() => socketStore.lastMessage, (msg) => {
     }
   }
 
-  if (msg.code === "200" && msg.message === "END") {
-    console.log("Team list fully loaded.");
-  }
+  // Handle Errors
   if (parseInt(msg.code) >= 400) {
-    alert(`Failed to create team: ${msg.message}`);
+    alert(`Error: ${msg.message}`);
+  }
+});
+
+// 3. CRITICAL: Watch for the connection becoming ready
+watch(() => socketStore.isConnected, (connected) => {
+  if (connected) {
+    console.log("Socket ready, fetching teams...");
+    fetchTeams();
   }
 });
 
 const promptCreateTeam = () => {
   const name = window.prompt("Enter Team Name:");
-  if (!name) return; // User cancelled
-
+  if (!name) return;
   const description = window.prompt("Enter Team Description:");
-  if (!description) return; // User cancelled
+  if (!description) return;
 
-  // Format: /create ["name"] ["description"]
-  // We wrap them in double quotes so the C++ parser handles spaces correctly
-  const command = `/create "${name}" "${description}"`;
-  
-  console.log("Creating team with command:", command);
-  socketStore.execute(command);
+  socketStore.execute(`create "${name}" "${description}"`);
 };
 
-onMounted(fetchTeams);
+onMounted(() => {
+  if (socketStore.isConnected) {
+    fetchTeams();
+  }
+});
 </script>
 
 <style scoped>

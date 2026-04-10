@@ -6,7 +6,8 @@ export const useSocketStore = defineStore('socket', () => {
   const isConnected = ref(false);
   const lastMessage = ref(null);
 
-  // Tracks the current /use state
+  const currentUser = ref(localStorage.getItem('myTeams_user') || null);
+
   const context = reactive({
     team_uuid: null,
     channel_uuid: null,
@@ -14,37 +15,67 @@ export const useSocketStore = defineStore('socket', () => {
   });
 
   function connect(username) {
-    if (socket.value) socket.value.close();
+    if (!username) return;
+    
+    // Save to disk
+    localStorage.setItem('myTeams_user', username);
+    currentUser.value = username;
+
+    // Close existing if trying to reconnect
+    if (socket.value) {
+      socket.value.close();
+    }
+    
+    // Connect to FastAPI bridge
     socket.value = new WebSocket(`ws://localhost:8000/ws/${username}`);
     
-    socket.value.onopen = () => { isConnected.value = true; };
-    socket.value.onmessage = (event) => { lastMessage.value = JSON.parse(event.data); };
-    socket.value.onclose = () => {
-        isConnected.value = false;
-        lastMessage.value = { code: "500", message: "SERVER_DISCONNECTED" };
-        console.warn("FastAPI closed the connection.");
+    socket.value.onopen = () => { 
+      isConnected.value = true;
+      console.log(`Successfully connected as ${username}`);
+    };
+
+    socket.value.onmessage = (event) => { 
+      try {
+        lastMessage.value = JSON.parse(event.data);
+      } catch (e) {
+        console.error("Failed to parse server message:", event.data);
+      }
+    };
+
+    socket.value.onclose = () => { 
+      isConnected.value = false;
+      console.warn("WebSocket connection closed.");
     };
   }
 
-  // Generic command sender
+  function logout() {
+    localStorage.removeItem('myTeams_user');
+    currentUser.value = null;
+    if (socket.value) {
+      socket.value.close();
+    }
+  }
+
   function execute(commandStr) {
-    if (socket.value && isConnected.value) {
+    // Check if socket exists and is in the OPEN state (1)
+    if (socket.value && socket.value.readyState === WebSocket.OPEN) {
       const cleanCommand = commandStr.startsWith('/') 
         ? commandStr.substring(1) 
         : commandStr;
 
-      console.log("Sending to C++ (Cleaned):", cleanCommand);
+      console.log("Outbound to C++:", cleanCommand);
       socket.value.send(cleanCommand);
+    } else {
+      console.warn("Socket not ready. Command queued/ignored:", commandStr);
     }
   }
 
-  // Context Management (/use)
-    function setContext(team = null, channel = null, thread = null) {
+  function setContext(team = null, channel = null, thread = null) {
+    // Now context is defined, so this won't crash
     context.team_uuid = team;
     context.channel_uuid = channel;
     context.thread_uuid = thread;
 
-    // Build the command without the slash
     let cmd = 'use'; 
     if (team) cmd += ` "${team}"`;
     if (channel) cmd += ` "${channel}"`;
@@ -54,7 +85,14 @@ export const useSocketStore = defineStore('socket', () => {
   }
 
   return { 
-    socket, isConnected, lastMessage, context, 
-    connect, execute, setContext 
+    socket, 
+    isConnected, 
+    lastMessage, 
+    currentUser, 
+    context,
+    connect, 
+    execute, 
+    logout, 
+    setContext 
   };
 });
