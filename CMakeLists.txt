@@ -208,6 +208,8 @@ set_target_properties(cmd_info PROPERTIES
 
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(PQXX REQUIRED libpqxx)
+pkg_check_modules(PQ REQUIRED libpq)
 
-target_link_libraries(myteams_core PUBLIC ${PQXX_LIBRARIES})
-target_include_directories(myteams_core PUBLIC ${PQXX_INCLUDE_DIRS})
+target_link_libraries(myteams_core PUBLIC ${PQXX_LIBRARIES} ${PQ_LIBRARIES})
+
+target_include_directories(myteams_core PUBLIC ${PQXX_INCLUDE_DIRS} ${PQ_INCLUDE_DIRS})
