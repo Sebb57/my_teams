@@ -20,7 +20,7 @@ int main(const int ac, const char * const av[])
     signal(SIGINT, sigHandler);
 
     try {
-        Database::init("host=localhost port=5432 dbname=myteams user=myteams password=myteams");
+        Database::init("host=db port=5432 dbname=myteams user=myteams password=myteams");
         Database::initSchema("./schema.sql");
     } catch (const Database::DatabaseException &e) {
         std::cerr << e.what() << "\n";
