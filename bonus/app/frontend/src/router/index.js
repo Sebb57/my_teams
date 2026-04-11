@@ -3,6 +3,7 @@ import LoginView from '../views/Login.vue';
 import { useSocketStore } from '../stores/socket';
 
 const routes = [
+  { path: '/', redirect: '/login' },
   { path: '/login', name: 'login', component: LoginView },
   {
     path: '/dashboard',
