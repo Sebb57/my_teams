@@ -2,18 +2,23 @@
   <div class="dashboard-layout">
     <aside class="sidebar">
       <div class="sidebar-header">
+        <div class="logo-icon">M</div>
         <span class="logo-text">MyTeams</span>
       </div>
       
-    <nav class="nav-menu">
-      <router-link to="/dashboard/teams" class="nav-item" active-class="active">
-        <span class="nav-icon">▤</span> Dashboard
-      </router-link>
-      
-      <router-link to="/dashboard/chat" class="nav-item" active-class="active">
-        <span class="nav-icon">🗨</span> Chat
-      </router-link>
-    </nav>
+      <nav class="nav-menu">
+        <router-link 
+          to="/dashboard/teams" 
+          class="nav-item" 
+          active-class="active"
+        >
+          <span class="nav-icon">▤</span> Dashboard
+        </router-link>
+
+        <router-link to="/dashboard/chat" class="nav-item" active-class="active">
+          <span class="nav-icon">🗨</span> Chat
+        </router-link>
+      </nav>
 
     </aside>
 
@@ -24,18 +29,14 @@
 </template>
 
 <script setup>
-import { onMounted, watch } from 'vue';
+import { watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useSocketStore } from '@/stores/socket';
 
 const router = useRouter();
 const socketStore = useSocketStore();
 
-onMounted(() => {
-  socketStore.execute('/list');
-});
-
-// Global Message Listener
+// Global Message Listener for logout and context updates
 watch(() => socketStore.lastMessage, (msg) => {
   if (!msg) return;
 
@@ -53,46 +54,73 @@ watch(() => socketStore.lastMessage, (msg) => {
 </script>
 
 <style scoped>
+/* Update these specific classes in your DashboardLayout.vue */
 .dashboard-layout {
   display: flex;
-  min-height: 100vh;
+  height: 100vh; /* Fixed height, no page-level scroll */
+  overflow: hidden; /* Prevent double scrollbars */
   background-color: #F7F8F0;
-  font-family: 'Inter', sans-serif;
-  color: #2c3e50;
 }
 
 .sidebar {
   width: 260px;
+  flex-shrink: 0; /* Don't let it squish */
   background-color: #355872;
-  color: #ffffff;
-  display: flex;
-  flex-direction: column;
-  padding: 32px 20px;
-  position: sticky;
-  top: 0;
   height: 100vh;
 }
 
+.main-content {
+  flex: 1;
+  height: 100vh;
+  position: relative; /* Anchor for absolute/fixed children */
+  overflow: hidden;    /* Keep the layout tight */
+  padding: 0;
+}
+
+/* Sidebar Header & Logo Polish */
 .sidebar-header {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   margin-bottom: 48px;
+  padding-left: 4px; /* Align slightly with nav items */
 }
 
-.logo-box {
-  background: #9CD5FF;
-  color: #355872;
+.logo-icon {
+  background: var(--sky-blue, #9CD5FF);
+  color: var(--deep-blue, #355872);
   font-weight: 900;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: 22px;
+  /* Make it pop with a subtle glow */
+  box-shadow: 0 4px 12px rgba(156, 213, 255, 0.3);
+  flex-shrink: 0;
 }
 
-.logo-text { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+.logo-text {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #ffffff;
+  /* Text shadow adds a bit of depth */
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Optional: Add a divider to separate branding from navigation */
+.sidebar::after {
+  content: "";
+  position: absolute;
+  top: 110px;
+  left: 20px;
+  right: 20px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.05);
+}
 
 .nav-menu { flex-grow: 1; }
 

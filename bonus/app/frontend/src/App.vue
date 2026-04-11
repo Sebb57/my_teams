@@ -10,18 +10,13 @@ const socketStore = useSocketStore();
 
 onMounted(() => {
   const savedUser = localStorage.getItem('myTeams_user');
-  if (savedUser && !socketStore.isConnected) {
+  
+  if (savedUser && !socketStore.isConnected && !socketStore.socket) {
     console.log("Persistence: Restoring session for", savedUser);
     socketStore.connect(savedUser);
   }
 });
 </script>
-<!-- 
-<script>
-export default {
-  name: 'App'
-}
-</script> -->
 
 <style>
 #app {

@@ -46,27 +46,34 @@ const form = reactive({ username: '' });
 const handleLogin = () => {
   errorMessage.value = '';
   isLoading.value = true;
+  
+  // 1. Clear the old message so the watch is guaranteed to fire on the new one
+  socketStore.lastMessage = null; 
+  
   socketStore.connect(form.username);
+
+  // 2. Safety Timeout: If server doesn't respond in 5 seconds, let user try again
+  setTimeout(() => {
+    if (isLoading.value) {
+      isLoading.value = false;
+      errorMessage.value = "Connection timeout. Is the server running?";
+    }
+  }, 5000);
 };
 
 watch(() => socketStore.lastMessage, (newMsg) => {
   if (!newMsg) return;
 
-  console.log("Parsed Message:", newMsg);
-
   if (newMsg.code === "200") {
     if (newMsg.message === "LOGIN" || newMsg.message === "OK") {
-      router.push('/dashboard');
+      isLoading.value = false; // Stop loading before navigating
+      router.push('/dashboard/teams');
     }
-  } 
-  
-  // Handle errors (codes 300-599)
-  if (parseInt(newMsg.code) >= 300) {
-    // We use .value to update the ref
-    errorMessage.value = `Error ${newMsg.code}: ${newMsg.message}`;
+  } else if (parseInt(newMsg.code) >= 300) {
+    errorMessage.value = `Server says: ${newMsg.message}`;
     isLoading.value = false;
   }
-});
+}, { deep: true });
 </script>
 
 <style scoped>
