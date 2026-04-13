@@ -34,7 +34,7 @@ class Cli {
     int _sock = -1;
     std::string _recvBuffer;
 
-    std::unordered_map<std::string, std::function<void(const std::string &)>> commands_ {
+    std::unordered_map<std::string, std::function<void(const std::string &)>> _commands {
         {cmd("help"), [this](const std::string &) { this->sendLine("help"); }},
         {cmd("login"), [this](const std::string &args) { this->sendLine("login|" + args); }},
         {cmd("logout"), [this](const std::string &) {

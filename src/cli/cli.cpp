@@ -48,7 +48,7 @@ char *TeamsCli::Cli::commandGenerator(const char *text, int state)
         matches.clear();
         index = 0;
         std::string prefix(text);
-        for (const auto &[name, _] : currentInstance->commands_) {
+        for (const auto &[name, _] : currentInstance->_commands) {
             if (name.rfind(prefix, 0) == 0)
                 matches.push_back(name);
         }
@@ -157,9 +157,9 @@ void TeamsCli::Cli::handleLine(const std::string &line)
         return;
     std::size_t space = line.find(' ');
     std::string name = (space == std::string::npos) ? line : line.substr(0, space);
-    std::string args = (space == std::string::npos) ? "" : trim(line.substr(space + 1));
-    auto it = commands_.find(name);
-    if (it != commands_.end())
+    std::string args = (space == std::string::npos) ? "" : trim(line.substr(space + 1)); //handle multiple args
+    auto it = _commands.find(name);
+    if (it != _commands.end())
         it->second(args);
     else
         std::cout << "Unknown command: " << line << std::endl;
