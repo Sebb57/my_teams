@@ -1,5 +1,6 @@
 #include "Cli.hpp"
 #include <iostream>
+#include <sstream>
 
 static std::string trim(const std::string& str, const std::string& whitespace = " \t\r\n")
 {
@@ -9,6 +10,22 @@ static std::string trim(const std::string& str, const std::string& whitespace = 
     const auto strEnd = str.find_last_not_of(whitespace);
     const auto strRange = strEnd - strBegin + 1;
     return str.substr(strBegin, strRange);
+}
+
+static std::string formatArgsWithPipe(const std::string& input)
+{
+    std::stringstream ss(input);
+    std::string token;
+    std::string result;
+    bool first = true;
+
+    while (ss >> token) {
+        if (!first)
+            result += "|";
+        result += token;
+        first = false;
+    }
+    return result;
 }
 
 namespace TeamsCli {
@@ -157,7 +174,8 @@ void TeamsCli::Cli::handleLine(const std::string &line)
         return;
     std::size_t space = line.find(' ');
     std::string name = (space == std::string::npos) ? line : line.substr(0, space);
-    std::string args = (space == std::string::npos) ? "" : trim(line.substr(space + 1)); //handle multiple args
+    std::string rawArgs = (space == std::string::npos) ? "" : trim(line.substr(space + 1));
+    std::string args = formatArgsWithPipe(rawArgs);
     auto it = _commands.find(name);
     if (it != _commands.end())
         it->second(args);
