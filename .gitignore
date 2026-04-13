@@ -10,4 +10,5 @@ myteams_server
 myteams_cli
 *.so
 .env
+.teamcli_history
 compile_flags.txt
