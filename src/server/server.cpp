@@ -1,12 +1,12 @@
 #include "Server.hpp"
+#include "ClientSession.hpp"
 #include "ConnectionManager.hpp"
-#include <iostream>
 #include <sys/socket.h>
 #include <unistd.h>
+#include "Database.hpp"
 #include "macros.h"
 #include <fcntl.h>
 #include "utils.hpp"
-#include "server/DLLoader.hpp"
 #include <filesystem>
 #include <algorithm>
 #include <cctype>
@@ -50,25 +50,23 @@ TeamsServer::Server::Server(int port) : _port(port)
 
 TeamsServer::Server::~Server()
 {
-    if (!this->_running)
-        return;
     this->_running = false;
-    close(this->_listenFd);
+    this->_commandMap.clear();
+    this->_loaders.clear();
+    if (this->_listenFd != -1)
+        close(this->_listenFd);
 }
 
 std::vector<std::string> TeamsServer::Server::parse(std::string &clientInput)
 {
-    std::vector<std::string> tokens;
-    size_t pos = 0;
-    std::string token;
-    std::string delimiter = " ";
+    while (!clientInput.empty() && (clientInput.back() == '\r' || clientInput.back() == '\n'))
+        clientInput.pop_back();
 
-    while ((pos = clientInput.find(delimiter)) != std::string::npos) {
-        token = clientInput.substr(0, pos);
+    std::vector<std::string> tokens;
+    std::istringstream ss(clientInput);
+    std::string token;
+    while (std::getline(ss, token, '|'))
         tokens.push_back(token);
-        clientInput.erase(0, pos + delimiter.length());
-    }
-    tokens.push_back(clientInput);
     return tokens;
 }
 
@@ -79,28 +77,29 @@ static std::string trim(const std::string &s) {
     return std::string(start, end);
 }
 
-void TeamsServer::Server::executeClientCommand(const std::vector<std::string> &parsedInput, TeamsServer::ClientSession &client)
+void TeamsServer::Server::executeClientCommand(const std::vector<std::string> &parsedInput, commandContext &ctx)
 {
     if (parsedInput.empty()) {
-        client.send("Unkown command.");
+        ctx.clientSession->send(BAD_REQUEST);
         return;
     }
-    std::string rawCommandName = trim(parsedInput[0]);
-    if (rawCommandName[0] != '/') {
-        client.send("Not a command.");
-        return;
+    std::string commandName = trim(parsedInput[0]);
+    if (commandName == "exit") {
+        _exit(0);
+        this->_running = false;
     }
-    std::string commandName = &rawCommandName[1];
-    std::vector<std::string> newVec;
-    if (parsedInput.size() > 0)
-        newVec = std::vector<std::string>(parsedInput.begin() + 1, parsedInput.end());
+    std::transform(commandName.begin(), commandName.end(), commandName.begin(), ::tolower);
+    std::vector<std::string> args(parsedInput.begin() + 1, parsedInput.end());
+
     if (this->_commandMap.find(commandName) == this->_commandMap.end()) {
-        client.send("Unkown command.");
+        ctx.clientSession->send(BAD_REQUEST);
         return;
     }
-    commandContext context{};
     ICommand *command = this->_commandMap.at(commandName).get();
-    client.send(command->execute(context, newVec));
+    std::string response = command->execute(ctx, args);
+    if (!response.empty())
+        ctx.clientSession->send(response);
+
 }
 
 void TeamsServer::Server::run()
@@ -111,18 +110,25 @@ void TeamsServer::Server::run()
 
     while (this->_running) {        
         data = manager.listen();
-        for (auto &client : data) {
+        auto allSessions = manager.getAllSessions();
+        for (auto &clientCopy : data) {
+            ClientSession &client = manager.getClientByFd(clientCopy.fd);
             parsedInput = this->parse(client.input);
-
+            
+            commandContext ctx{};
+            ctx.DBConnection = &Database::get().conn();
+            ctx.clientSession = &client;
+            ctx.allSessions = &allSessions;
+            
             //test prints
-            std::cout << "user sent: ";
-            std::string tmpMsg = "you sent: ";
-            client.send(tmpMsg);
-            for (auto &elm : parsedInput) {
-                std::cout << elm << std::endl;
-                client.send(elm);
-            }
-            this->executeClientCommand(parsedInput, client);
+            // std::cout << "user sent: ";
+            // std::string tmpMsg = "you sent: ";
+            // client.send(tmpMsg);
+            // for (auto &elm : parsedInput) {
+            //     std::cout << elm << std::endl;
+            //     client.send(elm);
+            // }
+            this->executeClientCommand(parsedInput, ctx);
         }
         manager.update(data);
     }
@@ -140,7 +146,6 @@ static bool checkFileExtension(const std::string& filename, const std::string& e
 
 void TeamsServer::Server::loadCommandLibs()
 {
-    DLLoader libLoader = DLLoader<ICommand>();
     const std::string entryPointSymbol = "getInstance";
     std::filesystem::path target_path{"./libs/"};
 
@@ -150,11 +155,14 @@ void TeamsServer::Server::loadCommandLibs()
                 std::string filePath = entry.path().string();
                 if (checkFileExtension(filePath, "so") == false)
                     continue;
-                libLoader.loadNewLib(filePath);
                 std::string libName = entry.path().stem().string();;
                 try {
-                    ICommand *cmd = libLoader.getInstance(entryPointSymbol);
+                    this->_loaders.emplace_back();
+                    this->_loaders.back().loadNewLib(filePath);
+
+                    ICommand *cmd = this->_loaders.back().getInstance(entryPointSymbol);
                     this->_commandMap[libName] = std::unique_ptr<ICommand>(cmd);
+
                 } catch (std::runtime_error) {
                     continue;
                 }
