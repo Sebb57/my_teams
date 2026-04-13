@@ -1,0 +1,38 @@
+/*
+** EPITECH PROJECT, 2026
+** my_teams
+** File description:
+** macros.h
+*/
+
+#ifndef MACROS_H_
+    #define MACROS_H_
+
+#define SUCCESS 0
+#define FAILURE 84
+
+#define MAX_NAME_LENGTH 32
+#define MAX_DESCRIPTION_LENGTH 255
+#define MAX_BODY_LENGTH 512
+#define UUID_LENGTH 36
+
+#define MSG_RECEIVED "EVT|MSG_RECEIVED|"
+
+#define BAD_REQUEST "400|BAD_REQUEST"
+#define UNAUTHORIZED "401|UNAUTHORIZED";
+#define UNKNOWN_TEAM "404|UNKNOWN_TEAM|"
+#define UNKNOWN_USER "404|UNKNOWN_USER|"
+#define UNKNOWN_CHANNEL "404|UNKNOWN_CHANNEL|"
+#define UNKNOWN_THREAD "404|UNKNOWN_THREAD|"
+#define ALREADY_EXISTS "409|ALREADY_EXISTS"
+#define INTERNAL_ERROR "500|INTERNAL_ERROR"
+#define OK "200|OK"
+#define END "200|END"
+
+#define MAX_EVENTS 10
+
+
+#define CMD_PREFIX "/"
+
+
+#endif /* MACROS_H_ */
