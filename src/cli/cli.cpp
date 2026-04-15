@@ -1,4 +1,7 @@
 #include "Cli.hpp"
+#include <cerrno>
+#include <cctype>
+#include <cstring>
 #include <iostream>
 #include <sstream>
 
@@ -14,18 +17,54 @@ static std::string trim(const std::string& str, const std::string& whitespace = 
 
 static std::string formatArgsWithPipe(const std::string& input)
 {
-    std::stringstream ss(input);
-    std::string token;
+    std::vector<std::string> tokens;
+    std::string current;
     std::string result;
-    bool first = true;
+    bool inQuotes = false;
+    bool escaped = false;
 
-    while (ss >> token) {
-        if (!first)
+    for (unsigned char c : input) {
+        if (escaped) {
+            current += static_cast<char>(c);
+            escaped = false;
+            continue;
+        }
+        if (c == '\\' && inQuotes) {
+            escaped = true;
+            continue;
+        }
+        if (c == '"') {
+            inQuotes = !inQuotes;
+            continue;
+        }
+        if (std::isspace(c) && !inQuotes) {
+            if (!current.empty()) {
+                tokens.push_back(current);
+                current.clear();
+            }
+            continue;
+        }
+        current += static_cast<char>(c);
+    }
+    if (!current.empty())
+        tokens.push_back(current);
+    for (const auto &token : tokens) {
+        if (!result.empty())
             result += "|";
         result += token;
-        first = false;
     }
     return result;
+}
+
+static std::vector<std::string> splitByPipe(const std::string &line)
+{
+    std::vector<std::string> parts;
+    std::stringstream ss(line);
+    std::string part;
+
+    while (std::getline(ss, part, '|'))
+        parts.push_back(part);
+    return parts;
 }
 
 namespace TeamsCli {
@@ -122,15 +161,18 @@ void TeamsCli::Cli::sendLine(const std::string &line)
 
     if (msg.empty())
         return;
+    this->_lastCommand = msg.substr(0, msg.find('|'));
     msg += "\r\n";
-    while (total < line.size()) {
-        std::size_t sent = send(this->_sock, line.data() + total, line.size() - total, 0);
+    while (total < msg.size()) {
+        ssize_t sent = send(this->_sock, msg.data() + total, msg.size() - total, 0);
         if (sent < 0) {
             if (errno == EINTR)
                 continue;
             throw CliCreationFailed("send failed");
         }
-        total += sent;
+        if (sent == 0)
+            throw CliCreationFailed("send failed");
+        total += static_cast<std::size_t>(sent);
     }
 }
 
@@ -142,10 +184,63 @@ void TeamsCli::Cli::printServerLine(const std::string &line)
     rl_redisplay();
 }
 
+std::string TeamsCli::Cli::getLoggingCommandKey(const std::vector<std::string> &parts) const
+{
+    if (parts.empty())
+        return "";
+    if (parts[0] == "EVT" && parts.size() >= 2)
+        return parts[0] + "|" + parts[1];
+    if (parts.size() < 2)
+        return "";
+    if (parts[0] == "200") {
+        if (parts[1] == "USER" &&
+            (this->_lastCommand == "users" || this->_lastCommand == "subscribed"))
+            return "USER_LIST";
+        if (parts[1] == "TEAM" &&
+            (this->_lastCommand == "list" || this->_lastCommand == "subscribed"))
+            return "TEAM_LIST";
+        if (parts[1] == "CHANNEL" && this->_lastCommand == "list")
+            return "CHANNEL_LIST";
+        if (parts[1] == "THREAD" && this->_lastCommand == "list")
+            return "THREAD_LIST";
+        if (parts[1] == "REPLY")
+            return "REPLY_LIST";
+        return parts[1];
+    }
+    if ((parts[0] == "401" || parts[0] == "404" || parts[0] == "409") &&
+        parts.size() >= 2)
+        return parts[1];
+    return "";
+}
+
+bool TeamsCli::Cli::shouldIgnoreServerLine(const std::vector<std::string> &parts) const
+{
+    return parts.size() >= 2 && parts[0] == "200" &&
+        (parts[1] == "OK" || parts[1] == "END");
+}
+
+void TeamsCli::Cli::parseServerLine(const std::string &line)
+{
+    std::vector<std::string> parts = splitByPipe(line);
+
+    if (parts.empty())
+        return;
+    if (shouldIgnoreServerLine(parts))
+        return;
+    const std::string key = getLoggingCommandKey(parts);
+    auto it = _loggingsCommands.find(key);
+    if (it != _loggingsCommands.end()) {
+        it->second(parts);
+        printServerLine("");
+        return;
+    }
+    printServerLine("[server] " + line);
+}
+
 void TeamsCli::Cli::receiveFromServer()
 {
     char buffer[4096];
-    std::size_t n = recv(this->_sock, buffer, sizeof(buffer), 0);
+    ssize_t n = recv(this->_sock, buffer, sizeof(buffer), 0);
 
     if (n == 0) {
         printServerLine("Server closed the connection.");
@@ -157,14 +252,14 @@ void TeamsCli::Cli::receiveFromServer()
             return;
         throw CliCreationFailed("recv failed");
     }
-    this->_recvBuffer.append(buffer, n);
+    this->_recvBuffer.append(buffer, static_cast<std::size_t>(n));
     std::size_t pos = 0;
     while ((pos = this->_recvBuffer.find('\n')) != std::string::npos) {
         std::string line = this->_recvBuffer.substr(0, pos);
         if (!line.empty() && line.back() == '\r')
             line.pop_back();
         this->_recvBuffer.erase(0, pos + 1);
-        printServerLine("[server] " + line);
+        parseServerLine(line);
     }
 }
 

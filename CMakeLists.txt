@@ -48,14 +48,13 @@ add_library(myteams_cli_core STATIC
     src/cli/cli.cpp
     src/cli/parser.cpp
 )
-target_include_directories(myteams_cli_core PUBLIC ${INC_DIR} ${INC_DIR}/cli)
+target_include_directories(myteams_cli_core PUBLIC ${INC_DIR} ${INC_DIR}/cli ${LIBS_DIR}/myteams)
 
 add_executable(myteams_cli
     src/cli/main.cpp
 )
 target_include_directories(myteams_cli PRIVATE ${INC_DIR} ${INC_DIR}/cli)
-target_link_libraries(myteams_cli PRIVATE myteams_cli_core)
-target_link_libraries(myteams_cli PRIVATE readline)
+target_link_libraries(myteams_cli PRIVATE myteams_cli_core ${LIBS_DIR}/myteams/libmyteams.so readline)
 set_target_properties(myteams_cli PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}
 )
