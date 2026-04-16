@@ -1,4 +1,5 @@
 #include "server/Store.hpp"
+#include <algorithm>
 #include <string>
 #include <uuid/uuid.h>
 
@@ -96,12 +97,47 @@ std::vector<Team> Store::getAllTeams() {
 std::vector<Team> Store::getTeamsByUser(const std::string &userUuid) {
     std::vector<Team> out;
 
-    for (auto &s : _subscriptions)
+    for (auto &s : this->_subscriptions)
         if (s.user_uuid == userUuid)
             for (auto &t : this->_teams)
                 if (t.uuid == s.team_uuid) {
                     out.push_back(t);
                     break; 
+                }
+    return out;
+}
+
+void Store::subscribe(const std::string &userUuid, const std::string &teamUuid) {
+    if (!this->isSubscribed(userUuid, teamUuid))
+        this->_subscriptions.push_back({userUuid, teamUuid});
+}
+
+void Store::unsubscribe(const std::string &userUuid, const std::string &teamUuid) {
+    this->_subscriptions.erase(
+        std::remove_if(this->_subscriptions.begin(), this->_subscriptions.end(),
+            [&](const Subscription &s) {
+                return s.user_uuid == userUuid && s.team_uuid == teamUuid;
+            }),
+        this->_subscriptions.end()
+    );
+}
+
+bool Store::isSubscribed(const std::string &userUuid, const std::string &teamUuid) {
+    for (auto &s : this->_subscriptions)
+        if (s.user_uuid == userUuid && s.team_uuid == teamUuid)
+            return true;
+    return false;
+}
+
+std::vector<User> Store::getSubscribers(const std::string &teamUuid) {
+    std::vector<User> out;
+
+    for (auto &s : this->_subscriptions)
+        if (s.team_uuid == teamUuid)
+            for (auto &u : _users)
+                if (u.uuid == s.user_uuid) {
+                    out.push_back(u);
+                    break;
                 }
     return out;
 }
