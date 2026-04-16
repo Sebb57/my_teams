@@ -58,3 +58,50 @@ void Store::setAllOffline()
     for (auto &u : this->_users)
         u.is_online = false;
 }
+
+
+Team Store::createTeam(
+    const std::string &name,
+    const std::string &desc,
+    const std::string &creatorUuid
+) {
+    Team t;
+
+    t.uuid = generateUuid();
+    t.name = name;
+    t.description = desc;
+    t.creator_uuid = creatorUuid;
+    this->_teams.push_back(t);
+    return t;
+}
+
+std::optional<Team> Store::findTeamByUuid(const std::string &uuid) {
+    for (auto &t : this->_teams)
+        if (t.uuid == uuid)
+            return t;
+    return std::nullopt;
+}
+
+std::optional<Team> Store::findTeamByName(const std::string &name) {
+    for (auto &t : this->_teams)
+        if (t.name == name)
+            return t;
+    return std::nullopt;
+}
+
+std::vector<Team> Store::getAllTeams() {
+    return this->_teams;
+}
+
+std::vector<Team> Store::getTeamsByUser(const std::string &userUuid) {
+    std::vector<Team> out;
+
+    for (auto &s : _subscriptions)
+        if (s.user_uuid == userUuid)
+            for (auto &t : this->_teams)
+                if (t.uuid == s.team_uuid) {
+                    out.push_back(t);
+                    break; 
+                }
+    return out;
+}
