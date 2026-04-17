@@ -4,19 +4,21 @@ project(myteams LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_SKIP_RPATH TRUE)
+set(CMAKE_SKIP_BUILD_RPATH TRUE)
 
 set(ROOT_DIR ${CMAKE_SOURCE_DIR})
 set(INC_DIR ${ROOT_DIR}/include)
 set(LIBS_DIR ${ROOT_DIR}/libs)
 
 add_library(myteams_core STATIC
-    src/server/Database.cpp
-    src/server/UserRepo.cpp
-    src/server/MessageRepo.cpp
-    src/server/TeamRepo.cpp
-    src/server/ChannelRepo.cpp
-    src/server/ThreadRepo.cpp
-    src/server/ReplyRepo.cpp
+    src/server/Store.cpp
+    # src/server/UserRepo.cpp
+    # src/server/MessageRepo.cpp
+    # src/server/TeamRepo.cpp
+    # src/server/ChannelRepo.cpp
+    # src/server/ThreadRepo.cpp
+    # src/server/ReplyRepo.cpp
     src/server/clientSession.cpp
     src/empty.cpp
 )
@@ -39,7 +41,8 @@ add_executable(myteams_server
 )
 target_include_directories(myteams_server PRIVATE ${INC_DIR} ${INC_DIR}/server)
 target_link_options(myteams_server PRIVATE -rdynamic)
-target_link_libraries(myteams_server PRIVATE myteams_server_core ${LIBS_DIR}/myteams/libmyteams.so)
+target_link_directories(myteams_server PRIVATE ${LIBS_DIR}/myteams)
+target_link_libraries(myteams_server PRIVATE myteams_server_core myteams)
 set_target_properties(myteams_server PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}
 )
@@ -212,10 +215,12 @@ set_target_properties(cmd_info PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY ${LIBS_DIR}
 )
 
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(PQXX REQUIRED libpqxx)
-pkg_check_modules(PQ REQUIRED libpq)
+# find_package(PkgConfig REQUIRED)
+# pkg_check_modules(PQXX REQUIRED libpqxx)
+# pkg_check_modules(PQ REQUIRED libpq)
 
 target_link_libraries(myteams_core PUBLIC ${PQXX_LIBRARIES} ${PQ_LIBRARIES})
 
 target_include_directories(myteams_core PUBLIC ${PQXX_INCLUDE_DIRS} ${PQ_INCLUDE_DIRS})
+
+target_link_libraries(myteams_core PUBLIC uuid)

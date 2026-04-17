@@ -3,7 +3,7 @@
 #include "ConnectionManager.hpp"
 #include <sys/socket.h>
 #include <unistd.h>
-#include "Database.hpp"
+#include "Store.hpp"
 #include "macros.h"
 #include <fcntl.h>
 #include "utils.hpp"
@@ -115,8 +115,10 @@ void TeamsServer::Server::run()
             ClientSession &client = manager.getClientByFd(clientCopy.fd);
             parsedInput = this->parse(client.input);
             
+            Store &store = Store::get();
             commandContext ctx{};
-            ctx.DBConnection = &Database::get().conn();
+            ctx.store = &store;
+            // ctx.DBConnection = &Database::get().conn();
             ctx.clientSession = &client;
             ctx.allSessions = &allSessions;
             
