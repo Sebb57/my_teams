@@ -1,6 +1,6 @@
-#include "Database.hpp"
+// #include "Database.hpp"
 #include "Server.hpp"
-#include "UserRepo.hpp"
+// #include "UserRepo.hpp"
 #include "macros.h"
 #include <iostream>
 #include "parser.hpp"
@@ -19,12 +19,12 @@ int main(const int ac, const char * const av[])
     TeamsServer::Parser parser;
     signal(SIGINT, sigHandler);
 
-    try {
-        Database::init("host=db port=5432 dbname=myteams user=myteams password=myteams");
-        Database::initSchema("./schema.sql");
-    } catch (const Database::DatabaseException &e) {
-        std::cerr << e.what() << "\n";
-    }
+    // try {
+    //     Database::init("host=db port=5432 dbname=myteams user=myteams password=myteams");
+    //     Database::initSchema("./schema.sql");
+    // } catch (const Database::DatabaseException &e) {
+    //     std::cerr << e.what() << "\n";
+    // }
     if (!parser.parse(ac, av))
         _exit(parser.getReturnValue());
     try {
@@ -33,10 +33,10 @@ int main(const int ac, const char * const av[])
         server.run();
     } catch (const TeamsServer::Server::TeamsServerException &exception) {
         std::cerr << exception.what() << std::endl;
-        UserRepo::setAllOffline(Database::get().conn());
+        // UserRepo::setAllOffline(Database::get().conn());
         _exit(FAILURE);
     }
-    UserRepo::setAllOffline(Database::get().conn());
-    Database::get().conn().close();
+    // UserRepo::setAllOffline(Database::get().conn());
+    // Database::get().conn().close();
     _exit(SUCCESS);
 }

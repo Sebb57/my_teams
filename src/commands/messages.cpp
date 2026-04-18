@@ -1,9 +1,6 @@
 #include "commands/messages.hpp"
 #include "macros.h"
-#include "server/UserRepo.hpp"
-#include "server/MessageRepo.hpp"
 #include "utils.hpp"
-
 
 
 const std::string MessagesCommand::getName() const {
@@ -14,39 +11,20 @@ std::string MessagesCommand::execute(const commandContext &ctx, const std::vecto
 {
     if (!ctx.clientSession->isAuthenticated)
         return UNAUTHORIZED;
-
-    if (args.size() < 1 || args[0].empty())
+    if (args.empty() || args[0].empty())
         return BAD_REQUEST;
 
     const std::string &userUuid = args[0];
-
     if (!isValidUuid(userUuid))
         return UNKNOWN_USER + userUuid;
-    try {
-        auto other = UserRepo::findByUuid(*ctx.DBConnection, userUuid);
 
-        if (!other)
-            return UNKNOWN_USER + userUuid;
+    auto other = ctx.store->findUserByUuid(userUuid);
+    if (!other)
+        return UNKNOWN_USER + userUuid;
 
-        auto messages = MessageRepo::findConversation(
-            *ctx.DBConnection,
-            ctx.clientSession->userUuid,
-            userUuid
-        );
-
-        for (const auto &msg : messages) {
-            ctx.clientSession->send(
-                "200|MSG|" +
-                msg.sender_uuid + "|" +
-                std::to_string(msg.created_at) + "|" +
-                msg.body
-            );
-        }
-        return END;
-
-    } catch (const std::exception &) {
-        return INTERNAL_ERROR;
-    }
+    for (const auto &msg : ctx.store->getConversation(ctx.clientSession->userUuid, userUuid))
+        ctx.clientSession->send("200|MSG|" + msg.sender_uuid + "|" + std::to_string(msg.created_at) + "|" + msg.body);
+    return END;
 }
 
 extern "C" {
