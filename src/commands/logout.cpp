@@ -28,7 +28,7 @@ std::string Logout::execute(const commandContext &ctx, const std::vector<std::st
     ctx.clientSession->teamUuid = "";
     ctx.clientSession->channelUuid = "";
     ctx.clientSession->threadUuid = "";
-    return OK;
+    return "200|LOGOUT|" + uuid + "|" + name;
 }
 extern "C" {
     Logout *getInstance() {
