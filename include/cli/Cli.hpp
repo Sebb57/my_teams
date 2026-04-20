@@ -53,10 +53,8 @@ class Cli {
     std::unordered_map<std::string, std::function<void(const std::string &)>> _commands {
         {cmd("help"), [this](const std::string &) { this->sendLine("help"); }},
         {cmd("login"), [this](const std::string &args) { this->sendLine("login|" + args); }},
-        {cmd("logout"), [this](const std::string &) {
-            this->sendLine("logout");
-            this->_running = false;
-        }},
+        {cmd("logout"), [this](const std::string &) { this->sendLine("logout");}},
+        {cmd("exit"), [this](const std::string &) {this->_running = false;}},
         {cmd("users"), [this](const std::string &) { this->sendLine("users"); }},
         {cmd("user"), [this](const std::string &args) { this->sendLine("user|" + args); }},
         {cmd("send"), [this](const std::string &args) { this->sendLine("send|" + args); }},
